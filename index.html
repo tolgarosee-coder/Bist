@@ -53,6 +53,8 @@ body{background:#0b0d10;color:#f3f4f6;padding-bottom:85px}
   <div class="bar">
     <button class="search-btn" onclick="ac('m-islem')"><span>🔍 Hisse ekle (THYAO, ISKPL)...</span><b style="color:#10b981;font-size:18px">+</b></button>
     <button class="split-btn" onclick="ac('m-bol')">✂️ Bölünme</button>
+<button class="split-btn" style="color:#60a5fa" onclick="ac('m-toplu')">📥 Toplu</button>
+    
   </div>
   <div class="summary">
     <div>
@@ -117,6 +119,12 @@ body{background:#0b0d10;color:#f3f4f6;padding-bottom:85px}
   <div style="display:flex;justify-content:space-between;margin-bottom:12px"><b>📁 Yeni Sanal Portföy</b><span onclick="kapat('m-yeni')" style="font-size:20px">✕</span></div>
   <input id="y-ad" class="inp" placeholder="Portföy Adı (Örn: Temettü)">
   <button class="btn-full" onclick="yeniPort()">Oluştur</button>
+</div></div>
+<div id="m-toplu" class="modal"><div class="mbox">
+  <div style="display:flex;justify-content:space-between;margin-bottom:8px"><b style="color:#60a5fa">📥 Toplu Hisse Ekle</b><span onclick="kapat('m-toplu')" style="font-size:20px">✕</span></div>
+  <div style="font-size:11px;color:#9ca3af;margin-bottom:8px">Her satıra: <b>HİSSE ADET MALİYET</b> yazıp yapıştır.<br>Örnek:<br>THYAO 100 315.50<br>ASELS 250 74.20</div>
+  <textarea id="t-metin" rows="6" class="inp" placeholder="THYAO 100 315.50&#10;ASELS 250 74.20"></textarea>
+  <button class="btn-full" style="background:#60a5fa" onclick="topluKaydet()">Tümünü Portföye Aktar</button>
 </div></div>
 
 <div id="m-fav" class="modal"><div class="mbox">
@@ -217,8 +225,23 @@ function yeniPort(){let ad=document.getElementById('y-ad').value.trim();if(!ad)r
 function pSil(){if(Object.keys(st.pf).length<=1)return alert('En az 1 portföy kalmalı');delete st.pf[st.ak];st.ak=Object.keys(st.pf)[0];sv();yenile();}
 function favEkle(){let h=document.getElementById('f-kod').value.trim().toUpperCase();if(h&&!st.fv.includes(h)){st.fv.push(h);sv();}kapat('m-fav');yenile();}
 function favSil(h){st.fv=st.fv.filter(x=>x!=h);sv();ciz();}
+function topluKaydet(){
+  let satirlar = document.getElementById('t-metin').value.trim().split('\n');
+  let p = st.pf[st.ak];
+  satirlar.forEach(s => {
+    let parca = s.trim().replace(/,/g, '.').split(/\s+/);
+    if(parca.length >= 3){
+      let kod = parca[0].toUpperCase(), lot = +parca[1], fiy = +parca[2];
+      if(kod && lot > 0 && fiy > 0){
+        p[kod] ? p[kod] = {a: p[kod].a + lot, m: ((p[kod].a * p[kod].m) + (lot * fiy)) / (p[kod].a + lot)} : p[kod] = {a: lot, m: fiy};
+      }
+    }
+  });
+  sv(); kapat('m-toplu'); document.getElementById('t-metin').value = ''; yenile();
+}
 
 ciz();yenile();
 </script>
 </body>
 </html>
+
