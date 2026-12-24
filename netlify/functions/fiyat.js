@@ -1,24 +1,27 @@
 exports.handler = async function(event) {
   const semboller = (event.queryStringParameters.s || "XU100.IS").split(",");
+  const listeIste = event.queryStringParameters.liste === "1";
   const sonuclar = {};
+  let tumBistMap = {};
 
-  const yHost = ["query2", "finance", "yahoo", "com"].join(".");
-  const gHost = ["www", "google", "com"].join(".");
   const bHost = ["bigpara", "hurriyet", "com", "tr"].join(".");
+  const mHost = ["finans", "mynet", "com"].join(".");
+  const yHost = ["query2", "finance", "yahoo", "com"].join(".");
 
-  // 1. Önce Bigpara üzerinden tüm BIST hisselerini tek seferde çekmeyi dene (En hızlı ve engelsiz TR kaynağı)
-  let bigparaMap = {};
+  // 1. Kaynak: Bigpara Tüm BIST Listesi
   try {
     const bpRes = await fetch(`https://${bHost}/api/v1/hisse/list`, {
-      headers: { "User-Agent": "Mozilla/5.0" }
+      headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" }
     });
     if (bpRes.ok) {
       const bpJson = await bpRes.json();
       if (bpJson && bpJson.data) {
         bpJson.data.forEach(item => {
-          if (item.kod && item.kapanis) {
-            bigparaMap[item.kod.toUpperCase()] = {
-              f: parseFloat(item.kapanis),
+          if (item.kod) {
+            const k = item.kod.toUpperCase();
+            tumBistMap[k] = {
+              ad: item.ad || k,
+              f: parseFloat(item.kapanis || 0),
               y: parseFloat(item.yuzdedegisim || 0)
             };
           }
@@ -27,51 +30,54 @@ exports.handler = async function(event) {
     }
   } catch (e) {}
 
+  // 2. Yedek Kaynak: Bigpara boş dönerse Mynet Finans tüm BIST tablosundan çek
+  if (Object.keys(tumBistMap).length < 100) {
+    try {
+      const myRes = await fetch(`https://${mHost}/borsa/hisseler/`, {
+        headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" }
+      });
+      if (myRes.ok) {
+        const html = await myRes.text();
+        const regex = /title="([A-Z0-9]{3,6})\s*-\s*([^"]+)"/g;
+        let match;
+        while ((match = regex.exec(html)) !== null) {
+          const k = match[1].toUpperCase();
+          if (!tumBistMap[k]) {
+            tumBistMap[k] = { ad: match[2].trim(), f: 0, y: 0 };
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  // Eğer arama kutusu için tüm BIST listesi istendiyse hepsini döndür
+  if (listeIste) {
+    return {
+      statusCode: 200,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(tumBistMap)
+    };
+  }
+
+  // Portföydeki hisselerin fiyatlarını hesapla
   await Promise.all(semboller.map(async (sym) => {
     const kod = sym.replace(".IS", "").toUpperCase();
-
-    // Kaynak A: Bigpara listesinde varsa doğrudan al
-    if (bigparaMap[kod]) {
-      const f = bigparaMap[kod].f;
-      const y = bigparaMap[kod].y;
-      const o = f / (1 + y / 100);
-      sonuclar[sym] = { f: f, o: o, y: y };
+    if (tumBistMap[kod] && tumBistMap[kod].f > 0) {
+      const f = tumBistMap[kod].f;
+      const y = tumBistMap[kod].y;
+      sonuclar[sym] = { f: f, o: f / (1 + y / 100), y: y };
       return;
     }
-
-    // Kaynak B: Yahoo Finance query2 sunucusu
     try {
       const yRes = await fetch(`https://${yHost}/v8/finance/chart/${sym}?interval=1d&range=5d`, {
-        headers: {
-          "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36",
-          "Accept": "application/json"
-        }
+        headers: { "User-Agent": "Mozilla/5.0" }
       });
       if (yRes.ok) {
         const yData = await yRes.json();
         const meta = yData.chart.result[0].meta;
         const f = meta.regularMarketPrice;
         const o = meta.chartPreviousClose || f;
-        if (f) {
-          sonuclar[sym] = { f: f, o: o, y: ((f - o) / o) * 100 };
-          return;
-        }
-      }
-    } catch (e) {}
-
-    // Kaynak C: Google Finance (Genişletilmiş fiyat yakalayıcı)
-    try {
-      const gSym = kod === "XU100" ? "XU100:INDEXIST" : `${kod}:IST`;
-      const gRes = await fetch(`https://${gHost}/finance/quote/${gSym}?hl=tr`, {
-        headers: { "User-Agent": "Mozilla/5.0", "Cookie": "SOCS=CAI" }
-      });
-      const html = await gRes.text();
-      const m = html.match(/YMlKec fxKbKc">₺?([0-9.,]+)/);
-      if (m) {
-        const f = parseFloat(m[1].replace(/\./g, "").replace(",", "."));
-        if (f > 0) {
-          sonuclar[sym] = { f: f, o: f, y: 0 };
-        }
+        if (f) sonuclar[sym] = { f: f, o: o, y: ((f - o) / o) * 100 };
       }
     } catch (e) {}
   }));
