@@ -1,0 +1,43 @@
+name: BIST Fiyat Guncelle
+on:
+  schedule:
+    - cron: '*/15 6-16 * * 1-5'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  cek:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fiyatlari Cek
+        run: |
+          node -e '
+          (async () => {
+            const out = {};
+            try {
+              const r = await fetch("https://hurriyet.com.tr", { headers: { "User-Agent": "Mozilla/5.0" } });
+              const j = await r.json();
+              if (j?.data) j.data.forEach(i => {
+                if (i.kod && i.kapanis) {
+                  const f = parseFloat(i.kapanis), y = parseFloat(i.yuzdedegisim || 0);
+                  out[i.kod.toUpperCase()] = { f, o: f / (1 + y / 100), y };
+                }
+              });
+            } catch (e) {}
+            try {
+              const yr = await fetch("https://yahoo.com", { headers: { "User-Agent": "Mozilla/5.0" } });
+              const yj = await yr.json();
+              const m = yj.chart.result[0].meta;
+              if (m?.regularMarketPrice) out["XU100"] = { f: m.regularMarketPrice, o: m.chartPreviousClose || m.regularMarketPrice, y: ((m.regularMarketPrice - m.chartPreviousClose) / m.chartPreviousClose) * 100 };
+            } catch (e) {}
+            require("fs").writeFileSync("fiyatlar.json", JSON.stringify(out));
+          })();
+          '
+      - name: Kaydet
+        run: |
+          git config user.name "bot"
+          git config user.email "bot@https://github.com"
+          git add fiyatlar.json
+          git diff --staged --quiet || git commit -m "fiyat guncelle"
+          git push
