@@ -7,20 +7,21 @@
 <script src="https://telegram.org"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
-html,body{background:#0b0d10;color:#f3f4f6;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:100px}
-.top{position:sticky;top:0;background:#0b0d10ee;border-bottom:1px solid #1f242d;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;z-index:10}
-.pill{background:#161a20;border:1px solid #262c36;padding:6px 12px;border-radius:99px;font-size:12px;display:flex;align-items:center;gap:6px}
-.dot{width:8px;height:8px;border-radius:50%;background:#10b981}
-.btn-sm{background:#1c2026;color:#10b981;border:1px solid #262c36;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:600}
+html,body{background:#0b0d10;color:#f3f4f6;min-height:100vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:130px}
+.top{position:sticky;top:0;background:#0b0d10ee;backdrop-filter:blur(8px);border-bottom:1px solid #1f242d;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;z-index:20}
+.pill{background:#161a20;border:1px solid #262c36;padding:6px 10px;border-radius:99px;font-size:11px;display:flex;align-items:center;gap:5px}
+.dot{width:7px;height:7px;border-radius:50%;background:#10b981}
+.btn-sm{background:#1c2026;color:#10b981;border:1px solid #262c36;padding:6px 10px;border-radius:99px;font-size:11px;font-weight:700}
 .wrap{padding:14px 16px}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px}
+.tabs::-webkit-scrollbar{display:none}
 .tab{background:#161a20;color:#9ca3af;border:1px solid #262c36;padding:7px 14px;border-radius:99px;font-size:12px;white-space:nowrap}
-.tab.act{background:#10b981;color:#000;font-weight:700}
+.tab.act{background:#10b981;color:#000;font-weight:700;border-color:#10b981}
 .bar{display:flex;gap:8px;margin-bottom:16px}
-.search-btn{flex:1;background:#1c2026;border:1px solid #262c36;color:#9ca3af;padding:12px 14px;border-radius:12px;font-size:13px;display:flex;justify-content:space-between}
-.split-btn{background:#1c2026;border:1px solid #262c36;color:#fbbf24;padding:0 14px;border-radius:12px;font-size:12px;font-weight:600}
-.summary{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px}
-.val{font-size:30px;font-weight:800;margin:4px 0}
+.search-btn{flex:1;background:#1c2026;border:1px solid #262c36;color:#9ca3af;padding:11px 12px;border-radius:12px;font-size:12px;display:flex;justify-content:space-between;align-items:center;text-align:left}
+.split-btn{background:#1c2026;border:1px solid #262c36;color:#fbbf24;padding:0 12px;border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap}
+.summary{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px}
+.val{font-size:28px;font-weight:800;margin:4px 0}
 .badge{display:inline-block;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700}
 .pos{background:#10b98122;color:#10b981}.neg{background:#ef444422;color:#ef4444}
 .t-pos{color:#10b981}.t-neg{color:#ef4444}
@@ -29,25 +30,23 @@ html,body{background:#0b0d10;color:#f3f4f6;height:100%;overflow-y:auto;-webkit-o
 .toggle button.act{background:#262b34;color:#fff}
 .sec-head{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #1f242d;padding-top:14px;margin-bottom:10px}
 .card{background:#14171c;border:1px solid #1f242d;border-radius:16px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
-.ico{width:38px;height:38px;border-radius:50%;background:#222730;border:1px solid #323946;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;color:#10b981;margin-right:10px}
+.ico{width:38px;height:38px;border-radius:50%;background:#222730;border:1px solid #323946;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;color:#10b981;margin-right:10px;flex-shrink:0}
 .row{display:flex;align-items:center}
-.nav{position:fixed;bottom:24px;left:16px;right:16px;background:#161a20f5;backdrop-filter:blur(10px);border:1px solid #262c36;border-radius:99px;padding:8px 12px;display:flex;justify-content:space-around;z-index:99;box-shadow:0 8px 24px #000000aa}
-.nav button{background:none;border:none;color:#9ca3af;padding:8px 16px;border-radius:99px;font-size:13px;font-weight:600}
-.nav button.act{background:#222730;color:#fff}
-.modal{display:none;position:fixed;inset:0;background:#000000cc;z-index:50;align-items:flex-end;justify-content:center;padding:16px}
+.modal{display:none;position:fixed;inset:0;background:#000000cc;z-index:80;align-items:flex-end;justify-content:center;padding:16px}
 .modal.open{display:flex}
-.mbox{background:#14171c;border:1px solid #262c36;border-radius:20px;width:100%;max-width:420px;padding:18px}
+.mbox{background:#14171c;border:1px solid #262c36;border-radius:20px;width:100%;max-width:420px;padding:18px;margin-bottom:20px}
 .inp{width:100%;background:#1c2026;border:1px solid #323946;color:#fff;padding:11px;border-radius:10px;margin:6px 0 12px;font-size:14px;outline:none}
 .btn-full{width:100%;background:#10b981;color:#000;border:none;padding:13px;border-radius:12px;font-weight:700;font-size:14px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .hide{display:none}
+.drop{position:absolute;top:50px;left:0;right:0;background:#1c2026;border:1px solid #10b981;border-radius:10px;max-height:160px;overflow-y:auto;z-index:99;display:none}
 </style>
 </head>
 <body>
-  <div class="top">
+<div class="top">
   <div class="pill"><span class="dot"></span><span style="color:#9ca3af">BIST 100</span><b id="xu">...</b></div>
   <div style="display:flex;gap:6px">
-    <button id="ust-fav-btn" class="btn-sm" style="color:#fbbf24" onclick="sekme(document.getElementById('v-fav').classList.contains('hide')?'fav':'port')">⭐ Favoriler</button>
+    <button id="ust-fav-btn" class="btn-sm" style="color:#fbbf24" onclick="sekme(document.getElementById('v-fav').classList.contains('hide')?'fav':'port')">Favoriler</button>
     <button id="btn-yenile" class="btn-sm" onclick="yenile()">↻ Yenile</button>
   </div>
 </div>
@@ -55,10 +54,9 @@ html,body{background:#0b0d10;color:#f3f4f6;height:100%;overflow-y:auto;-webkit-o
 <div id="v-port" class="wrap">
   <div id="p-tabs" class="tabs"></div>
   <div class="bar">
-    <button class="search-btn" onclick="ac('m-islem')"><span>🔍 Hisse ekle (THYAO, ISKPL)...</span><b style="color:#10b981;font-size:18px">+</b></button>
+    <button class="search-btn" onclick="ac('m-islem')"><span>🔍 Hisse ekle...</span><b style="color:#10b981;font-size:18px">+</b></button>
     <button class="split-btn" onclick="ac('m-bol')">✂️ Bölünme</button>
-<button class="split-btn" style="color:#60a5fa" onclick="ac('m-toplu')">📥 Toplu</button>
-    
+    <button class="split-btn" style="color:#60a5fa" onclick="ac('m-toplu')">📥 Toplu</button>
   </div>
   <div class="summary">
     <div>
@@ -71,16 +69,15 @@ html,body{background:#0b0d10;color:#f3f4f6;height:100%;overflow-y:auto;-webkit-o
       <button id="b-top" class="act" onclick="mod('top')">Toplam</button>
     </div>
   </div>
- <div id="grafik-kutu" class="card" style="display:none;flex-direction:column;align-items:stretch;gap:12px">
-  <div style="font-size:12px;color:#9ca3af;font-weight:600">📊 Portföy Dağılımı</div>
-  <div style="display:flex;align-items:center;gap:16px">
-    <div id="donut" style="width:94px;height:94px;border-radius:50%;flex-shrink:0;position:relative;display:flex;align-items:center;justify-content:center">
-      <div style="width:58px;height:58px;border-radius:50%;background:#14171c;font-size:10px;color:#9ca3af;display:flex;align-items:center;justify-content:center;font-weight:700">AĞIRLIK</div>
+  <div id="grafik-kutu" class="card" style="display:none;flex-direction:column;align-items:stretch;gap:12px">
+    <div style="font-size:12px;color:#9ca3af;font-weight:600">📊 Portföy Dağılımı</div>
+    <div style="display:flex;align-items:center;gap:16px">
+      <div id="donut" style="width:90px;height:90px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center">
+        <div style="width:54px;height:54px;border-radius:50%;background:#14171c;font-size:9px;color:#9ca3af;display:flex;align-items:center;justify-content:center;font-weight:700">AĞIRLIK</div>
+      </div>
+      <div id="legend" style="flex:1;display:flex;flex-direction:column;gap:5px;font-size:11px"></div>
     </div>
-    <div id="legend" style="flex:1;display:flex;flex-direction:column;gap:5px;font-size:11px"></div>
   </div>
-</div>
-
   <div class="sec-head">
     <div><b>Hisselerim</b> <span id="h-say" style="background:#1c2026;padding:2px 7px;border-radius:6px;font-size:12px">0</span></div>
     <span onclick="pSil()" style="font-size:12px;color:#f87171">Portföyü Sil</span>
@@ -89,17 +86,10 @@ html,body{background:#0b0d10;color:#f3f4f6;height:100%;overflow-y:auto;-webkit-o
 </div>
 <div id="v-fav" class="wrap hide">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-    <h3>Favorilerim ⭐</h3>
-  
+    <h3>Favorilerim</h3>
     <button class="btn-sm" style="background:#10b981;color:#000" onclick="ac('m-fav')">+ Hisse Ekle</button>
   </div>
   <div id="f-list"></div>
-</div>
-
-<div class="nav">
-  <button id="n-fav" onclick="sekme('fav')">⭐ Favoriler</button>
-  <button id="n-port" class="act" onclick="sekme('port')">◔ Portföy</button>
-  <button onclick="ac('m-yeni')">📁 + Portföy</button>
 </div>
 
 <div id="m-islem" class="modal"><div class="mbox">
@@ -109,10 +99,9 @@ html,body{background:#0b0d10;color:#f3f4f6;height:100%;overflow-y:auto;-webkit-o
     <button id="t-sat" onclick="tip('SAT')" style="padding:9px;border-radius:9px;border:none;background:#1c2026;color:#9ca3af;font-weight:700">SATIŞ DÜŞ</button>
   </div>
   <div style="position:relative">
-  <input id="i-kod" class="inp" placeholder="Hisse Kodu veya Şirket Adı (Örn: THY)" style="text-transform:uppercase" oninput="hisseAra(this.value,'oneriler')" autocomplete="off">
-  <div id="oneriler" style="position:absolute;top:52px;left:0;right:0;background:#1c2026;border:1px solid #10b981;border-radius:10px;max-height:170px;overflow-y:auto;z-index:99;display:none"></div>
-</div>
-
+    <input id="i-kod" class="inp" placeholder="Hisse Kodu (Örn: THYAO)" style="text-transform:uppercase" oninput="ara(this.value,'o1')" onkeyup="ara(this.value,'o1')" autocomplete="off">
+    <div id="o1" class="drop"></div>
+  </div>
   <div class="grid2">
     <input id="i-lot" type="number" step="any" class="inp" placeholder="Adet (Lot)">
     <input id="i-fiy" type="number" step="any" class="inp" placeholder="Fiyat (₺)">
@@ -121,7 +110,7 @@ html,body{background:#0b0d10;color:#f3f4f6;height:100%;overflow-y:auto;-webkit-o
 </div></div>
 
 <div id="m-bol" class="modal"><div class="mbox">
-  <div style="display:flex;justify-content:space-between;margin-bottom:12px"><b style="color:#fbbf24">✂️ Bedelli / Bedelsiz Bölünme</b><span onclick="kapat('m-bol')" style="font-size:20px">✕</span></div>
+  <div style="display:flex;justify-content:space-between;margin-bottom:12px"><b style="color:#fbbf24">Bedelli / Bedelsiz Bölünme</b><span onclick="kapat('m-bol')" style="font-size:20px">✕</span></div>
   <select id="b-kod" class="inp"></select>
   <div class="grid2">
     <select id="b-tur" class="inp" onchange="document.getElementById('b-ruc').classList.toggle('hide',this.value!='bedelli')">
@@ -134,60 +123,53 @@ html,body{background:#0b0d10;color:#f3f4f6;height:100%;overflow-y:auto;-webkit-o
   <button class="btn-full" style="background:#fbbf24" onclick="bolUygula()">Güncelle</button>
 </div></div>
 
-<div id="m-yeni" class="modal"><div class="mbox">
-  <div style="display:flex;justify-content:space-between;margin-bottom:12px"><b>📁 Yeni Sanal Portföy</b><span onclick="kapat('m-yeni')" style="font-size:20px">✕</span></div>
-  <input id="y-ad" class="inp" placeholder="Portföy Adı (Örn: Temettü)">
-  <button class="btn-full" onclick="yeniPort()">Oluştur</button>
-</div></div>
 <div id="m-toplu" class="modal"><div class="mbox">
-  <div style="display:flex;justify-content:space-between;margin-bottom:8px"><b style="color:#60a5fa">📥 Toplu Hisse Ekle</b><span onclick="kapat('m-toplu')" style="font-size:20px">✕</span></div>
-  <div style="font-size:11px;color:#9ca3af;margin-bottom:8px">Her satıra: <b>HİSSE ADET MALİYET</b> yazıp yapıştır.<br>Örnek:<br>THYAO 100 315.50<br>ASELS 250 74.20</div>
-  <textarea id="t-metin" rows="6" class="inp" placeholder="THYAO 100 315.50&#10;ASELS 250 74.20"></textarea>
+  <div style="display:flex;justify-content:space-between;margin-bottom:8px"><b style="color:#60a5fa">Toplu Hisse Ekle</b><span onclick="kapat('m-toplu')" style="font-size:20px">✕</span></div>
+  <div style="font-size:11px;color:#9ca3af;margin-bottom:6px">Her satıra: <b>HİSSE ADET MALİYET</b> yazıp yapıştır.</div>
+  <textarea id="t-metin" rows="5" class="inp" placeholder="THYAO 100 315.50&#10;ASELS 250 74.20"></textarea>
   <button class="btn-full" style="background:#60a5fa" onclick="topluKaydet()">Tümünü Portföye Aktar</button>
 </div></div>
 
-<div id="m-fav" class="modal"><div class="mbox">
-  <div style="display:flex;justify-content:space-between;margin-bottom:12px"><b>⭐ Favori Ekle</b><span onclick="kapat('m-fav')" style="font-size:20px">✕</span></<div style="position:relative">
-  <input id="f-kod" class="inp" placeholder="Hisse Kodu (Örn: ASELS)" style="text-transform:uppercase" oninput="hisseAra(this.value,'f-oneriler')" onkeyup="hisseAra(this.value,'f-oneriler')" autocomplete="off">
-  <div id="f-oneriler" style="position:absolute;top:52px;left:0;right:0;background:#1c2026;border:1px solid #10b981;border-radius:10px;max-height:170px;overflow-y:auto;z-index:99;display:none"></div>
-</div>
- 
-  <button class="btn-full" onclick="favEkle()">Ekle</button>
+<div id="m-yeni" class="modal"><div class="mbox">
+  <div style="display:flex;justify-content:space-between;margin-bottom:12px"><b>Yeni Sanal Portföy</b><span onclick="kapat('m-yeni')" style="font-size:20px">✕</span></div>
+  <input id="y-ad" class="inp" placeholder="Portföy Adı (Örn: Temettü)">
+  <button class="btn-full" onclick="yeniPort()">Oluştur</button>
 </div></div>
 
+<div id="m-fav" class="modal"><div class="mbox">
+  <div style="display:flex;justify-content:space-between;margin-bottom:12px"><b>Favori Ekle</b><span onclick="kapat('m-fav')" style="font-size:20px">✕</span></div>
+  <div style="position:relative">
+    <input id="f-kod" class="inp" placeholder="Hisse Kodu (Örn: ASELS)" style="text-transform:uppercase" oninput="ara(this.value,'o2')" onkeyup="ara(this.value,'o2')" autocomplete="off">
+    <div id="o2" class="drop"></div>
+  </div>
+  <button class="btn-full" onclick="favEkle()">Ekle</button>
+</div></div>
 <script>
-if (window.Telegram && Telegram.WebApp) {
-  Telegram.WebApp.ready();
-  Telegram.WebApp.expand();
-  if (Telegram.WebApp.disableVerticalSwipes) Telegram.WebApp.disableVerticalSwipes();
-  if (Telegram.WebApp.requestFullscreen) Telegram.WebApp.requestFullscreen();
-  Telegram.WebApp.setHeaderColor('#0b0d10');
-  Telegram.WebApp.setBackgroundColor('#0b0d10');
+if(window.Telegram&&Telegram.WebApp){
+  Telegram.WebApp.ready();Telegram.WebApp.expand();
+  if(Telegram.WebApp.disableVerticalSwipes)Telegram.WebApp.disableVerticalSwipes();
 }
-
 let st=JSON.parse(localStorage.getItem('bist_app'))||{ak:'Ana Portföy',md:'top',pf:{'Ana Portföy':{'ISKPL':{a:339,m:2.95},'EKIZ':{a:28,m:36.10},'RUZYE':{a:294,m:3.42},'BERA':{a:98,m:10.27}}},fv:['CANTE','POLHO','THYAO']};
 let fc={},it='AL';
 const sv=()=>localStorage.setItem('bist_app',JSON.stringify(st));
 const tl=n=>'₺'+n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
-
+const BIST="A1CAP,ACSEL,ADEL,ADESE,ADGYO,AEFES,AFYON,AGESA,AGHOL,AGROT,AGYO,AHGAZ,AHSGY,AKBNK,AKCNS,AKENR,AKFGY,AKFYE,AKGRT,AKMGY,AKSA,AKSEN,AKSGY,AKSUE,AKYHO,ALARK,ALBRK,ALCAR,ALCTL,ALFAS,ALGYO,ALKA,ALKIM,ALKLC,ALMAD,ALTNY,ALVES,ANELE,ANGEN,ANHYT,ANSGR,ARASE,ARCLK,ARDYZ,ARENA,ARMGD,ARSAN,ARTMS,ARZUM,ASELS,ASGYO,ASTOR,ASUZU,ATAGY,ATAKP,ATATP,ATEKS,ATLAS,ATSYH,AVGYO,AVHOL,AVOD,AVPGY,AVTUR,AYCES,AYDEM,AYEN,AYES,AYGAZ,AZTEK,BAGFS,BAHKM,BAKAB,BALAT,BANVT,BARMA,BASCM,BASGZ,BAYRK,BEGYO,BERA,BESTE,BEYAZ,BFREN,BIENY,BIGCH,BIMAS,BINBN,BINHO,BIOEN,BIZIM,BJKAS,BLCYT,BMSCH,BMSTL,BNTAS,BOBET,BORLS,BORSK,BOSSA,BRISA,BRKO,BRKSN,BRKVY,BRLSM,BRMEN,BRSAN,BRYAT,BSOKE,BTCIM,BUCIM,BURCE,BURVA,BVSAN,BYDNR,CANTE,CASA,CATES,CCOLA,CELHA,CEMAS,CEMTS,CEMZY,CEOEM,CGCAM,CIMSA,CLEBI,CMBTN,CMENT,CONSE,COSMO,CRDFA,CRFSA,CUSAN,CVKMD,CWENE,DAGHL,DAGI,DAPGM,DARDL,DCTTR,DENGE,DERHL,DERIM,DESA,DESPC,DEVA,DGATE,DGGYO,DGNMO,DIRIT,DITAS,DMRGD,DMSAS,DNISI,DOAS,DOBUR,DOCO,DOFER,DOGUB,DOHOL,DOKTA,DURDO,DURKN,DYOBY,DZGYO,EBEBK,ECILC,ECZYT,EDATA,EDIP,EFORC,EGEEN,EGEPO,EGGUB,EGPRO,EGSER,EKGYO,EKIZ,EKOS,EKSUN,ELITE,EMKEL,EMNIS,ENERY,ENJSA,ENKAI,ENSRI,ENTRA,EPLAS,ERBOS,ERCB,EREGL,ERSU,ESCAR,ESCOM,ESEN,ETILR,ETYAT,EUHOL,EUKYO,EUPWR,EUREN,EUYO,EYGYO,FADE,FENER,FLAP,FMIZP,FONET,FORMT,FORTE,FRIGO,FROTO,FZLGY,GARAN,GARFA,GEDIK,GEDZA,GENIL,GENTS,GEREL,GESAN,GIPTA,GLBMD,GLCVY,GLRYH,GLYHO,GMTAS,GOKNR,GOLDA,GOLTS,GOODY,GOZDE,GRNYO,GRSEL,GRTHO,GSDDE,GSDHO,GSRAY,GUBRF,GUNDG,GWIND,GZNMI,HALKB,HATEK,HATSN,HDFGS,HEDEF,HEKTS,HKTM,HLGYO,HOROZ,HRKET,HTTBT,HUBVC,HUNER,HURGZ,ICBCT,ICUGS,IDGYO,IEYHO,IHAAS,IHEVA,IHGZT,IHLAS,IHLGM,IHYAY,IMASM,INDES,INFO,INGRM,INTEK,INTEM,INVEO,INVES,IPEKE,ISATR,ISBIR,ISBTR,ISCTR,ISDMR,ISFIN,ISGSY,ISGYO,ISIST,ISKPL,ISKUR,ISMEN,ISSEN,ISYAT,IZENR,IZFAS,IZINV,IZMDC,JANTS,KAPLM,KAREL,KARSN,KARTN,KARYE,KATMR,KAYSE,KBORU,KCAER,KCHOL,KENT,KERVN,KERVT,KFEIN,KGYO,KIMMR,KLGYO,KLKIM,KLMSN,KLNMA,KLRHO,KLSER,KLSYN,KMPUR,KNFRT,KOCMT,KONKA,KONTR,KONYA,KOPOL,KORDS,KOTON,KOZAA,KOZAL,KRDMA,KRDMB,KRDMD,KRGYO,KRONT,KRPLS,KRSTL,KRTEK,KRVGD,KSTUR,KTLEV,KTSKR,KUTPO,KUVVA,KUYAS,KZBGY,KZGYO,LIDER,LIDFA,LILAK,LINK,LKMNH,LMKDC,LOGO,LRSHO,LUKSK,LYDHO,LYDYE,MAALT,MACKO,MAGEN,MAKIM,MAKTK,MANAS,MARBL,MARKA,MARTI,MAVI,MEDTR,MEGAP,MEGMT,MEKAG,MEPET,MERCN,MERIT,MERKO,METRO,METUR,MGROS,MHRGY,MIATK,MMCAS,MNDRS,MNDTR,MOBTL,MOGAN,MPARK,MRGYO,MRSHL,MSGYO,MTRKS,MTRYO,MZHLD,NATEN,NETAS,NIBAS,NTGAZ,NTHOL,NUGYO,NUHCM,OBAMS,OBASE,ODAS,ODINE,OFSYM,ONCSM,ONRYT,ORCAY,ORGE,ORMA,OSMEN,OSTIM,OTKAR,OTTO,OYAKC,OYAYO,OYLUM,OYYAT,OZATD,OZGYO,OZKGY,OZRDN,OZSUB,OZYSR,PAGYO,PAMEL,PAPIL,PARSN,PASEU,PATEK,PCILT,PEHOL,PEKGY,PENGD,PENTA,PETKM,PETUN,PGSUS,PINSU,PKART,PKENT,PLTUR,PNLSN,PNSUT,POLHO,POLTK,PRDGS,PRKAB,PRKME,PRZMA,PSDTC,PSGYO,QNBFK,QNBFL,QUAGR,RALYH,RAYSG,REEDR,RGYAS,RNPOL,RODRG,ROYAL,RTALB,RUBNS,RUZYE,RYGYO,RYSAS,SAFKR,SAHOL,SAMAT,SANEL,SANFM,SANKO,SARKY,SASA,SAYAS,SDTTR,SEGMN,SEGYO,SEKFK,SEKUR,SELEC,SELGD,SELVA,SEYKM,SILVR,SISE,SKBNK,SKTAS,SKYLP,SKYMD,SMART,SMRTG,SNGYO,SNICA,SNKRN,SNPAM,SODSN,SOKE,SOKM,SONME,SRVGY,SUMAS,SUNTK,SURGY,SUWEN,TABGD,TARKM,TATEN,TATGD,TAVHL,TBORG,TCELL,TCKRC,TDGYO,TEKTU,TERA,TEZOL,TGSAS,THYAO,TKFEN,TKNSA,TLMAN,TMPOL,TMSN,TNZTP,TOASO,TRCAS,TRGYO,TRILC,TSGYO,TSKB,TSPOR,TTKOM,TTRAK,TUCLK,TUKAS,TUPRS,TUREX,TURGG,TURSG,UFUK,ULAS,ULKER,ULUFA,ULUSE,ULUUN,UMPAS,UNLU,USAK,UZERB,VAKBN,VAKFN,VAKKO,VANGD,VBTYZ,VERTU,VERUS,VESBE,VESTL,VKFYO,VKGYO,VKING,VRGYO,YAPRK,YATAS,YAYLA,YBTAS,YEOTK,YESIL,YGGYO,YGYO,YIGIT,YKBNK,YKSLN,YONGA,YUNSA,YYAPI,YYLGD,ZEDUR,ZOREN,ZRGYO".split(",");
 async function yenile(){
-  let btn = document.getElementById('btn-yenile');
-  if (btn) btn.textContent = '⏳ Bekle...';
-  try {
-    let h = Object.keys(st.pf[st.ak] || {});
-    let liste = ['XU100.IS', ...new Set([...h, ...st.fv].map(s => s + '.IS'))];
-    let r = await fetch('/.netlify/functions/fiyat?s=' + liste.join(','));
-    let veri = await r.json();
-   if (Object.keys(veri).length === 0) alert('Sunucu boş döndü');
-    if (veri['XU100.IS']) fc['XU100'] = veri['XU100.IS'];
-    Object.keys(veri).forEach(k => {
-      if (k !== 'XU100.IS') fc[k.replace('.IS', '')] = veri[k];
-    });
-   } catch (e) { alert('Hata: ' + e.message); }
+  let btn=document.getElementById('btn-yenile');
+  if(btn)btn.textContent='⏳ Bekle...';
+  try{
+    let h=Object.keys(st.pf[st.ak]||{});
+    let liste=['XU100.IS',...new Set([...h,...st.fv].map(s=>s+'.IS'))];
+    let r=await fetch('/.netlify/functions/fiyat?s='+liste.join(','));
+    if(r.ok){
+      let veri=await r.json();
+      if(veri['XU100.IS'])fc['XU100']=veri['XU100.IS'];
+      Object.keys(veri).forEach(k=>{if(k!=='XU100.IS')fc[k.replace('.IS','')]=veri[k];});
+    }
+  }catch(e){}
   ciz();
-  if (btn) btn.textContent = '↻ Yenile';
+  if(btn)btn.textContent='↻ Yenile';
 }
-
 
 function ciz(){
   if(fc.XU100){let x=fc.XU100;document.getElementById('xu').innerHTML=x.f.toLocaleString('tr-TR',{maximumFractionDigits:1})+' <span class="'+(x.y>=0?'t-pos':'t-neg')+'">'+(x.y>=0?'+':'')+'%'+x.y.toFixed(2)+'</span>';}
@@ -196,11 +178,7 @@ function ciz(){
     let b=document.createElement('button');b.className='tab'+(p==st.ak?' act':'');b.textContent=p;
     b.onclick=()=>{st.ak=p;sv();yenile();};pt.appendChild(b);
   });
-  let yBtn=document.createElement('button');
-  yBtn.className='tab';yBtn.style.cssText='border-color:#10b981;color:#10b981;font-weight:700';
-  yBtn.textContent='+ Yeni Portföy';yBtn.onclick=()=>ac('m-yeni');
-  pt.appendChild(yBtn);
-
+  let yb=document.createElement('button');yb.className='tab';yb.style.cssText='border-color:#10b981;color:#10b981;font-weight:700';yb.textContent='+ Yeni Portföy';yb.onclick=()=>ac('m-yeni');pt.appendChild(yb);
   document.getElementById('p-ad').textContent=st.ak;
   document.getElementById('b-gun').className=st.md=='gun'?'act':'';
   document.getElementById('b-top').className=st.md=='top'?'act':'';
@@ -216,32 +194,22 @@ function ciz(){
     let kz=st.md=='gun'?gk:(deg-mal),ky=st.md=='gun'?gy:(mal>0?((deg-mal)/mal)*100:0),pz=kz>=0;
     hl.innerHTML+=`<div class="card" onclick="hizli('${s}')"><div class="row"><div class="ico">${s.slice(0,4)}</div><div><b>${s}</b> <span style="font-size:12px;color:#9ca3af">${a} Adet</span><div style="font-size:12px;color:#9ca3af;margin-top:2px">${tl(f)} <span class="${gy>=0?'t-pos':'t-neg'}">${gy>=0?'+':''}%${gy.toFixed(2)}</span></div></div></div><div style="text-align:right"><b>${tl(deg)}</b> <span style="font-size:11px;color:#6b7280">${tl(m)}</span><div class="${pz?'t-pos':'t-neg'}" style="font-size:12px;font-weight:700;margin-top:2px">${pz?'+':''}${tl(kz)} (${pz?'+':''}%${ky.toFixed(2)})</div></div></div>`;
   });
-  let gkutu = document.getElementById('grafik-kutu');
-  if (tv > 0 && ks.length > 0) {
-    gkutu.style.display = 'flex';
-    const renkler = ['#10b981','#3b82f6','#f59e0b','#ec4899','#8b5cf6','#14b8a6','#f97316','#ef4444'];
-    let sirali = ks.map(s => {
-      let f = fc[s] ? fc[s].f : hs[s].m;
-      return { s: s, deg: hs[s].a * f };
-    }).sort((a, b) => b.deg - a.deg);
 
-    let aci = 0, grad = [], leg = '';
-    sirali.forEach((item, i) => {
-      let pay = (item.deg / tv) * 100;
-      let renk = renkler[i % renkler.length];
-      let yeniAci = aci + (pay * 3.6);
-      grad.push(`${renk} ${aci.toFixed(1)}deg ${yeniAci.toFixed(1)}deg`);
-      aci = yeniAci;
-      if (i < 5) {
-        leg += `<div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:${renk}"></span><b>${item.s}</b></div><span style="color:#9ca3af">%${pay.toFixed(1)}</span></div>`;
-      }
+  let gkutu=document.getElementById('grafik-kutu');
+  if(tv>0&&ks.length>0){
+    gkutu.style.display='flex';
+    const renkler=['#10b981','#3b82f6','#f59e0b','#ec4899','#8b5cf6','#14b8a6','#f97316','#ef4444'];
+    let sirali=ks.map(s=>({s,deg:hs[s].a*(fc[s]?fc[s].f:hs[s].m)})).sort((a,b)=>b.deg-a.deg);
+    let aci=0,grad=[],leg='';
+    sirali.forEach((item,i)=>{
+      let pay=(item.deg/tv)*100,renk=renkler[i%renkler.length],yeniAci=aci+(pay*3.6);
+      grad.push(`${renk} ${aci.toFixed(1)}deg ${yeniAci.toFixed(1)}deg`);aci=yeniAci;
+      if(i<5)leg+=`<div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:${renk}"></span><b>${item.s}</b></div><span style="color:#9ca3af">%${pay.toFixed(1)}</span></div>`;
     });
-    if (sirali.length > 5) leg += `<div style="color:#6b7280;font-size:10px">+${sirali.length - 5} diğer hisse</div>`;
-    document.getElementById('donut').style.background = `conic-gradient(${grad.join(',')})`;
-    document.getElementById('legend').innerHTML = leg;
-  } else {
-    gkutu.style.display = 'none';
-  }
+    if(sirali.length>5)leg+=`<div style="color:#6b7280;font-size:10px">+${sirali.length-5} diğer hisse</div>`;
+    document.getElementById('donut').style.background=`conic-gradient(${grad.join(',')})`;
+    document.getElementById('legend').innerHTML=leg;
+  }else gkutu.style.display='none';
 
   document.getElementById('t-var').textContent=tl(tv);
   let akz=st.md=='gun'?tg:(tv-tm),baz=st.md=='gun'?(tv-tg):tm,ay=baz>0?(akz/baz)*100:0,apz=akz>=0;
@@ -255,12 +223,31 @@ function ciz(){
   });
 }
 
+function ara(q,id){
+  let k=document.getElementById(id),v=q.trim().toUpperCase();
+  if(!v){k.style.display='none';return;}
+  let m=BIST.filter(x=>x.includes(v)).slice(0,8);
+  if(!m.length)m=[v];
+  k.innerHTML='';
+  m.forEach(kod=>{
+    let d=document.createElement('div');
+    d.style.cssText='padding:10px 12px;border-bottom:1px solid #262c36;font-size:13px;font-weight:700';
+    d.textContent=kod;
+    d.onclick=()=>{
+      let inp=id=='o1'?document.getElementById('i-kod'):document.getElementById('f-kod');
+      inp.value=kod;k.style.display='none';
+      if(id=='o1')fetch('/.netlify/functions/fiyat?s='+kod+'.IS').then(r=>r.json()).then(x=>{if(x[kod+'.IS']&&!document.getElementById('i-fiy').value)document.getElementById('i-fiy').value=x[kod+'.IS'].f;}).catch(()=>{});
+    };
+    k.appendChild(d);
+  });
+  k.style.display='block';
+}
+
 const mod=m=>{st.md=m;sv();ciz();};
 const sekme=s=>{
   document.getElementById('v-port').classList.toggle('hide',s!='port');
   document.getElementById('v-fav').classList.toggle('hide',s!='fav');
-  document.getElementById('n-port').className=s=='port'?'act':'';
-  document.getElementById('n-fav').className=s=='fav'?'act':'';
+  document.getElementById('ust-fav-btn').textContent=s=='fav'?'Portföy':'Favoriler';
 };
 const ac=id=>{
   if(id=='m-bol'){let s=document.getElementById('b-kod');s.innerHTML='';Object.keys(st.pf[st.ak]||{}).forEach(h=>s.innerHTML+=`<option value="${h}">${h}</option>`);}
@@ -283,58 +270,20 @@ function bolUygula(){
   let bo=o/100,k=1+bo;p[h].a*=k;p[h].m=t=='bedelsiz'?(p[h].m/k):((p[h].m+(bo*r))/k);
   sv();kapat('m-bol');ciz();
 }
+function topluKaydet(){
+  let satirlar=document.getElementById('t-metin').value.trim().split('\n'),p=st.pf[st.ak];
+  satirlar.forEach(s=>{
+    let parca=s.trim().replace(/,/g,'.').split(/\s+/);
+    if(parca.length>=3){let kod=parca[0].toUpperCase(),lot=+parca[1],fiy=+parca[2];if(kod&&lot>0&&fiy>0)p[kod]?p[kod]={a:p[kod].a+lot,m:((p[kod].a*p[kod].m)+(lot*fiy))/(p[kod].a+lot)}:p[kod]={a:lot,m:fiy};}
+  });
+  sv();kapat('m-toplu');document.getElementById('t-metin').value='';yenile();
+}
 function yeniPort(){let ad=document.getElementById('y-ad').value.trim();if(!ad)return;if(!st.pf[ad])st.pf[ad]={};st.ak=ad;sv();kapat('m-yeni');ciz();}
 function pSil(){if(Object.keys(st.pf).length<=1)return alert('En az 1 portföy kalmalı');delete st.pf[st.ak];st.ak=Object.keys(st.pf)[0];sv();yenile();}
 function favEkle(){let h=document.getElementById('f-kod').value.trim().toUpperCase();if(h&&!st.fv.includes(h)){st.fv.push(h);sv();}kapat('m-fav');yenile();}
 function favSil(h){st.fv=st.fv.filter(x=>x!=h);sv();ciz();}
-function topluKaydet(){
-  let satirlar = document.getElementById('t-metin').value.trim().split('\n');
-  let p = st.pf[st.ak];
-  satirlar.forEach(s => {
-    let parca = s.trim().replace(/,/g, '.').split(/\s+/);
-    if(parca.length >= 3){
-      let kod = parca[0].toUpperCase(), lot = +parca[1], fiy = +parca[2];
-      if(kod && lot > 0 && fiy > 0){
-        p[kod] ? p[kod] = {a: p[kod].a + lot, m: ((p[kod].a * p[kod].m) + (lot * fiy)) / (p[kod].a + lot)} : p[kod] = {a: lot, m: fiy};
-      }
-    }
-  });
-  sv(); kapat('m-toplu'); document.getElementById('t-metin').value = ''; yenile();
-}
-const BIST_TUM = "A1CAP,ACSEL,ADEL,ADESE,ADGYO,AEFES,AFYON,AGESA,AGHOL,AGROT,AGYO,AHGAZ,AHSGY,AKBNK,AKCNS,AKENR,AKFGY,AKFYE,AKGRT,AKMGY,AKSA,AKSEN,AKSGY,AKSUE,AKYHO,ALARK,ALBRK,ALCAR,ALCTL,ALFAS,ALGYO,ALKA,ALKIM,ALKLC,ALMAD,ALTNY,ALVES,ANELE,ANGEN,ANHYT,ANSGR,ARASE,ARCLK,ARDYZ,ARENA,ARMGD,ARSAN,ARTMS,ARZUM,ASELS,ASGYO,ASTOR,ASUZU,ATAGY,ATAKP,ATATP,ATEKS,ATLAS,ATSYH,AVGYO,AVHOL,AVOD,AVPGY,AVTUR,AYCES,AYDEM,AYEN,AYES,AYGAZ,AZTEK,BAGFS,BAHKM,BAKAB,BALAT,BANVT,BARMA,BASCM,BASGZ,BAYRK,BEGYO,BERA,BESTE,BEYAZ,BFREN,BIENY,BIGCH,BIMAS,BINBN,BINHO,BIOEN,BIZIM,BJKAS,BLCYT,BMSCH,BMSTL,BNTAS,BOBET,BORLS,BORSK,BOSSA,BRISA,BRKO,BRKSN,BRKVY,BRLSM,BRMEN,BRSAN,BRYAT,BSOKE,BTCIM,BUCIM,BURCE,BURVA,BVSAN,BYDNR,CANTE,CASA,CATES,CCOLA,CELHA,CEMAS,CEMTS,CEMZY,CEOEM,CGCAM,CIMSA,CLEBI,CMBTN,CMENT,CONSE,COSMO,CRDFA,CRFSA,CUSAN,CVKMD,CWENE,DAGHL,DAGI,DAPGM,DARDL,DCTTR,DENGE,DERHL,DERIM,DESA,DESPC,DEVA,DGATE,DGGYO,DGNMO,DIRIT,DITAS,DMRGD,DMSAS,DNISI,DOAS,DOBUR,DOCO,DOFER,DOGUB,DOHOL,DOKTA,DURDO,DURKN,DYOBY,DZGYO,EBEBK,ECILC,ECZYT,EDATA,EDIP,EFORC,EGEEN,EGEPO,EGGUB,EGPRO,EGSER,EKGYO,EKIZ,EKOS,EKSUN,ELITE,EMKEL,EMNIS,ENERY,ENJSA,ENKAI,ENSRI,ENTRA,EPLAS,ERBOS,ERCB,EREGL,ERSU,ESCAR,ESCOM,ESEN,ETILR,ETYAT,EUHOL,EUKYO,EUPWR,EUREN,EUYO,EYGYO,FADE,FENER,FLAP,FMIZP,FONET,FORMT,FORTE,FRIGO,FROTO,FZLGY,GARAN,GARFA,GEDIK,GEDZA,GENIL,GENTS,GEREL,GESAN,GIPTA,GLBMD,GLCVY,GLRYH,GLYHO,GMTAS,GOKNR,GOLDA,GOLTS,GOODY,GOZDE,GRNYO,GRSEL,GRTHO,GSDDE,GSDHO,GSRAY,GUBRF,GUNDG,GWIND,GZNMI,HALKB,HATEK,HATSN,HDFGS,HEDEF,HEKTS,HKTM,HLGYO,HOROZ,HRKET,HTTBT,HUBVC,HUNER,HURGZ,ICBCT,ICUGS,IDGYO,IEYHO,IHAAS,IHEVA,IHGZT,IHLAS,IHLGM,IHYAY,IMASM,INDES,INFO,INGRM,INTEK,INTEM,INVEO,INVES,IPEKE,ISATR,ISBIR,ISBTR,ISCTR,ISDMR,ISFIN,ISGSY,ISGYO,ISIST,ISKPL,ISKUR,ISMEN,ISSEN,ISYAT,IZENR,IZFAS,IZINV,IZMDC,JANTS,KAPLM,KAREL,KARSN,KARTN,KARYE,KATMR,KAYSE,KBORU,KCAER,KCHOL,KENT,KERVN,KERVT,KFEIN,KGYO,KIMMR,KLGYO,KLKIM,KLMSN,KLNMA,KLRHO,KLSER,KLSYN,KMPUR,KNFRT,KOCMT,KONKA,KONTR,KONYA,KOPOL,KORDS,KOTON,KOZAA,KOZAL,KRDMA,KRDMB,KRDMD,KRGYO,KRONT,KRPLS,KRSTL,KRTEK,KRVGD,KSTUR,KTLEV,KTSKR,KUTPO,KUVVA,KUYAS,KZBGY,KZGYO,LIDER,LIDFA,LILAK,LINK,LKMNH,LMKDC,LOGO,LRSHO,LUKSK,LYDHO,LYDYE,MAALT,MACKO,MAGEN,MAKIM,MAKTK,MANAS,MARBL,MARKA,MARTI,MAVI,MEDTR,MEGAP,MEGMT,MEKAG,MEPET,MERCN,MERIT,MERKO,METRO,METUR,MGROS,MHRGY,MIATK,MMCAS,MNDRS,MNDTR,MOBTL,MOGAN,MPARK,MRGYO,MRSHL,MSGYO,MTRKS,MTRYO,MZHLD,NATEN,NETAS,NIBAS,NTGAZ,NTHOL,NUGYO,NUHCM,OBAMS,OBASE,ODAS,ODINE,OFSYM,ONCSM,ONRYT,ORCAY,ORGE,ORMA,OSMEN,OSTIM,OTKAR,OTTO,OYAKC,OYAYO,OYLUM,OYYAT,OZATD,OZGYO,OZKGY,OZRDN,OZSUB,OZYSR,PAGYO,PAMEL,PAPIL,PARSN,PASEU,PATEK,PCILT,PEHOL,PEKGY,PENGD,PENTA,PETKM,PETUN,PGSUS,PINSU,PKART,PKENT,PLTUR,PNLSN,PNSUT,POLHO,POLTK,PRDGS,PRKAB,PRKME,PRZMA,PSDTC,PSGYO,QNBFK,QNBFL,QUAGR,RALYH,RAYSG,REEDR,RGYAS,RNPOL,RODRG,ROYAL,RTALB,RUBNS,RUZYE,RYGYO,RYSAS,SAFKR,SAHOL,SAMAT,SANEL,SANFM,SANKO,SARKY,SASA,SAYAS,SDTTR,SEGMN,SEGYO,SEKFK,SEKUR,SELEC,SELGD,SELVA,SEYKM,SILVR,SISE,SKBNK,SKTAS,SKYLP,SKYMD,SMART,SMRTG,SNGYO,SNICA,SNKRN,SNPAM,SODSN,SOKE,SOKM,SONME,SRVGY,SUMAS,SUNTK,SURGY,SUWEN,TABGD,TARKM,TATEN,TATGD,TAVHL,TBORG,TCELL,TCKRC,TDGYO,TEKTU,TERA,TEZOL,TGSAS,THYAO,TKFEN,TKNSA,TLMAN,TMPOL,TMSN,TNZTP,TOASO,TRCAS,TRGYO,TRILC,TSGYO,TSKB,TSPOR,TTKOM,TTRAK,TUCLK,TUKAS,TUPRS,TUREX,TURGG,TURSG,UFUK,ULAS,ULKER,ULUFA,ULUSE,ULUUN,UMPAS,UNLU,USAK,UZERB,VAKBN,VAKFN,VAKKO,VANGD,VBTYZ,VERTU,VERUS,VESBE,VESTL,VKFYO,VKGYO,VKING,VRGYO,YAPRK,YATAS,YAYLA,YBTAS,YEOTK,YESIL,YGGYO,YGYO,YIGIT,YKBNK,YKSLN,YONGA,YUNSA,YYAPI,YYLGD,ZEDUR,ZOREN,ZRGYO".split(",");
-
-function hisseAra(aranan, kutuId) {
-  let kutu = document.getElementById(kutuId);
-  let q = aranan.trim().toUpperCase();
-  if (!q) { kutu.style.display = 'none'; return; }
-  let eslesenler = BIST_TUM.filter(k => k.includes(q)).slice(0, 8);
-  if (eslesenler.length === 0) eslesenler = [q];
-  kutu.innerHTML = '';
-  eslesenler.forEach(kod => {
-    let fBilgi = fc[kod] ? tl(fc[kod].f) : '';
-    let div = document.createElement('div');
-    div.style.cssText = 'padding:11px 12px;border-bottom:1px solid #262c36;display:flex;justify-content:space-between;align-items:center;font-size:13px;cursor:pointer';
-    div.innerHTML = '<div><b style="color:#fff">' + kod + '</b> <span style="color:#9ca3af;font-size:11px">BIST Pay</span></div><b style="color:#10b981">' + fBilgi + '</b>';
-    div.onclick = function() {
-      let inp = kutuId === 'oneriler' ? document.getElementById('i-kod') : document.getElementById('f-kod');
-      inp.value = kod;
-      kutu.style.display = 'none';
-      if (kutuId === 'oneriler') {
-        fetch('/.netlify/functions/fiyat?s=' + kod + '.IS').then(r => r.json()).then(d => {
-          if (d[kod + '.IS']) {
-            fc[kod] = d[kod + '.IS'];
-            if (!document.getElementById('i-fiy').value) document.getElementById('i-fiy').value = d[kod + '.IS'].f;
-          }
-        }).catch(()=>{});
-      }
-    };
-    kutu.appendChild(div);
-  });
-  kutu.style.display = 'block';
-}
 
 ciz();yenile();
 </script>
 </body>
 </html>
-
