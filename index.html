@@ -145,23 +145,28 @@ html,body{background:#0b0d10;color:#f3f4f6;min-height:100vh;overflow-y:auto;-web
   <button class="btn-full" onclick="favEkle()">Ekle</button>
 </div></div>
 <script>
-if (window.Telegram && Telegram.WebApp) {
+function tamEkranYap() {
+  if (!window.Telegram || !Telegram.WebApp) return;
   const tg = Telegram.WebApp;
   tg.ready();
   tg.expand();
   if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
-  if (tg.requestFullscreen) tg.requestFullscreen();
   if (tg.setHeaderColor) tg.setHeaderColor('#0b0d10');
   if (tg.setBackgroundColor) tg.setBackgroundColor('#0b0d10');
-  const ustBosluk = () => {
+  if (tg.requestFullscreen) {
+    try { tg.requestFullscreen(); } catch (e) {}
+  }
+  const ustAyarla = () => {
     const topBar = document.querySelector('.top');
     const safeTop = (tg.contentSafeAreaInset?.top || 0) + (tg.safeAreaInset?.top || 0);
-    if (topBar && safeTop > 0) topBar.style.paddingTop = (safeTop + 8) + 'px';
+    if (topBar) topBar.style.paddingTop = (safeTop > 0 ? safeTop + 6 : 54) + 'px';
   };
-  ustBosluk();
-  tg.onEvent('contentSafeAreaChanged', ustBosluk);
-  tg.onEvent('safeAreaChanged', ustBosluk);
+  ustAyarla();
+  tg.onEvent('contentSafeAreaChanged', ustAyarla);
+  tg.onEvent('safeAreaChanged', ustAyarla);
 }
+tamEkranYap();
+setTimeout(tamEkranYap, 350);
 
 
 let st=JSON.parse(localStorage.getItem('bist_app'))||{ak:'Ana Portföy',md:'top',pf:{'Ana Portföy':{'ISKPL':{a:339,m:2.95},'EKIZ':{a:28,m:36.10},'RUZYE':{a:294,m:3.42},'BERA':{a:98,m:10.27}}},fv:['CANTE','POLHO','THYAO']};
