@@ -21,14 +21,14 @@ jobs:
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                  filter: [{ left: "exchange", operation: "equal", right: "BIST" }],
                   columns: ["name", "close", "change"],
-                  range: [0, 800]
+                  range: [0, 1000]
                 })
               });
               const j = await r.json();
               if (j?.data) j.data.forEach(item => {
-                const kod = item.d[0]?.toUpperCase();
+                const raw = (item.s || item.d[0] || "").toUpperCase();
+                const kod = raw.includes(":") ? raw.split(":")[1] : raw;
                 const f = parseFloat(item.d[1]);
                 const y = parseFloat(item.d[2] || 0);
                 if (kod && f > 0) {
