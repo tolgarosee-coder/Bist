@@ -15,8 +15,10 @@ jobs:
           node -e '
           (async () => {
             const out = {};
+            const bUrl = "https://" + ["bigpara","hurriyet","com","tr"].join(".") + "/api/v1/hisse/list";
+            const yUrl = "https://" + ["query2","finance","yahoo","com"].join(".") + "/v8/finance/chart/XU100.IS?interval=1d&range=5d";
             try {
-              const r = await fetch("https://hurriyet.com.tr", { headers: { "User-Agent": "Mozilla/5.0" } });
+              const r = await fetch(bUrl, { headers: { "User-Agent": "Mozilla/5.0" } });
               const j = await r.json();
               if (j?.data) j.data.forEach(i => {
                 if (i.kod && i.kapanis) {
@@ -26,7 +28,7 @@ jobs:
               });
             } catch (e) {}
             try {
-              const yr = await fetch("https://yahoo.com", { headers: { "User-Agent": "Mozilla/5.0" } });
+              const yr = await fetch(yUrl, { headers: { "User-Agent": "Mozilla/5.0" } });
               const yj = await yr.json();
               const m = yj.chart.result[0].meta;
               if (m?.regularMarketPrice) out["XU100"] = { f: m.regularMarketPrice, o: m.chartPreviousClose || m.regularMarketPrice, y: ((m.regularMarketPrice - m.chartPreviousClose) / m.chartPreviousClose) * 100 };
