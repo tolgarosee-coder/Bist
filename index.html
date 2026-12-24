@@ -4,7 +4,29 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>BIST Portföy</title>
-<script src="https://telegram.org"></script>
+<script>
+  const s = document.createElement('script');
+  s.src = 'https://' + ['telegram', 'org'].join('.') + '/js/telegram-web-app.js';
+  s.onload = () => {
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+    if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+    if (tg.setHeaderColor) tg.setHeaderColor('#0b0d10');
+    if (tg.setBackgroundColor) tg.setBackgroundColor('#0b0d10');
+    if (tg.requestFullscreen) tg.requestFullscreen();
+    const ust = () => {
+      const tb = document.querySelector('.top');
+      const st = (tg.contentSafeAreaInset?.top || 0) + (tg.safeAreaInset?.top || 0);
+      if (tb) tb.style.paddingTop = (st > 0 ? st + 6 : 52) + 'px';
+    };
+    ust();
+    tg.onEvent('contentSafeAreaChanged', ust);
+    tg.onEvent('safeAreaChanged', ust);
+  };
+  document.head.appendChild(s);
+</script>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{background:#0b0d10;color:#f3f4f6;min-height:100vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:130px}
