@@ -93,7 +93,11 @@ body{background:#0b0d10;color:#f3f4f6;padding-bottom:85px}
     <button id="t-al" onclick="tip('AL')" style="padding:9px;border-radius:9px;border:none;background:#10b981;color:#000;font-weight:700">ALIŞ EKLE</button>
     <button id="t-sat" onclick="tip('SAT')" style="padding:9px;border-radius:9px;border:none;background:#1c2026;color:#9ca3af;font-weight:700">SATIŞ DÜŞ</button>
   </div>
-  <input id="i-kod" class="inp" placeholder="Hisse Kodu (Örn: THYAO)" style="text-transform:uppercase">
+  <div style="position:relative">
+  <input id="i-kod" class="inp" placeholder="Hisse Kodu veya Şirket Adı (Örn: THY)" style="text-transform:uppercase" oninput="hisseAra(this.value,'oneriler')" autocomplete="off">
+  <div id="oneriler" style="position:absolute;top:52px;left:0;right:0;background:#1c2026;border:1px solid #10b981;border-radius:10px;max-height:170px;overflow-y:auto;z-index:99;display:none"></div>
+</div>
+
   <div class="grid2">
     <input id="i-lot" type="number" step="any" class="inp" placeholder="Adet (Lot)">
     <input id="i-fiy" type="number" step="any" class="inp" placeholder="Fiyat (₺)">
@@ -239,6 +243,42 @@ function topluKaydet(){
     }
   });
   sv(); kapat('m-toplu'); document.getElementById('t-metin').value = ''; yenile();
+}
+let tumHisseler = JSON.parse(localStorage.getItem('bist_tam_liste') || '{}');
+fetch('/.netlify/functions/fiyat?liste=1').then(r => r.json()).then(d => {
+  if (d && Object.keys(d).length > 50) {
+    tumHisseler = Object.assign(tumHisseler, d);
+    localStorage.setItem('bist_tam_liste', JSON.stringify(tumHisseler));
+  }
+}).catch(()=>{});
+
+function trBuyuk(s) { return s.replace(/i/g, 'İ').replace(/ı/g, 'I').toUpperCase(); }
+
+function hisseAra(aranan, kutuId) {
+  let kutu = document.getElementById(kutuId);
+  let q = trBuyuk(aranan.trim());
+  if (!q) { kutu.style.display = 'none'; return; }
+  let eslesenler = Object.keys(tumHisseler).filter(k =>
+    k.includes(q) || (tumHisseler[k].ad && trBuyuk(tumHisseler[k].ad).includes(q))
+  ).slice(0, 8);
+  if (eslesenler.length === 0) { kutu.style.display = 'none'; return; }
+  kutu.innerHTML = '';
+  eslesenler.forEach(kod => {
+    let fVar = tumHisseler[kod].f ? tl(tumHisseler[kod].f) : '';
+    let div = document.createElement('div');
+    div.style.cssText = 'padding:11px 12px;border-bottom:1px solid #262c36;display:flex;justify-content:space-between;align-items:center;font-size:13px;cursor:pointer';
+    div.innerHTML = '<div><b>' + kod + '</b> <span style="color:#9ca3af;font-size:11px">' + (tumHisseler[kod].ad || '') + '</span></div><b style="color:#10b981">' + fVar + '</b>';
+    div.onmousedown = div.onclick = function() {
+      let inp = kutuId === 'oneriler' ? document.getElementById('i-kod') : document.getElementById('f-kod');
+      inp.value = kod;
+      if (kutuId === 'oneriler' && tumHisseler[kod].f && !document.getElementById('i-fiy').value) {
+        document.getElementById('i-fiy').value = tumHisseler[kod].f;
+      }
+      kutu.style.display = 'none';
+    };
+    kutu.appendChild(div);
+  });
+  kutu.style.display = 'block';
 }
 
 ciz();yenile();
