@@ -140,36 +140,19 @@ let fc={},it='AL';
 const sv=()=>localStorage.setItem('bist_app',JSON.stringify(st));
 const tl=n=>'₺'+n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
 
-async function cek(s){
-  let sym = s == 'XU100' ? 'XU100.IS' : s + '.IS';
-  let yHost = ['query1', 'finance', 'yahoo', 'com'].join('.');
-  let yUrl = 'https://' + yHost + '/v8/finance/chart/' + sym + '?interval=1d&range=5d';
-  let kaynaklar = [
-    'https://' + ['corsproxy', 'io'].join('.') + '/?' + encodeURIComponent(yUrl),
-    'https://' + ['api', 'codetabs', 'com'].join('.') + '/v1/proxy?quest=' + encodeURIComponent(yUrl),
-    'https://' + ['api', 'allorigins', 'win'].join('.') + '/raw?url=' + encodeURIComponent(yUrl)
-  ];
-  for (let u of kaynaklar) {
-    try {
-      let r = await fetch(u);
-      if (!r.ok) continue;
-      let d = await r.json();
-      let m = d.chart.result[0].meta;
-      let f = m.regularMarketPrice;
-      let o = m.chartPreviousClose || f;
-      if (f) {
-        fc[s] = { f: f, o: o, y: ((f - o) / o) * 100 };
-        return;
-      }
-    } catch (e) {}
-  }
-}
-
 async function yenile(){
   let btn = document.querySelector('.top .btn-sm');
   if (btn) btn.textContent = '⏳ Bekle...';
-  let h = Object.keys(st.pf[st.ak] || {});
-  await Promise.all(['XU100', ...new Set([...h, ...st.fv])].map(cek));
+  try {
+    let h = Object.keys(st.pf[st.ak] || {});
+    let liste = ['XU100.IS', ...new Set([...h, ...st.fv].map(s => s + '.IS'))];
+    let r = await fetch('/.netlify/functions/fiyat?s=' + liste.join(','));
+    let veri = await r.json();
+    if (veri['XU100.IS']) fc['XU100'] = veri['XU100.IS'];
+    Object.keys(veri).forEach(k => {
+      if (k !== 'XU100.IS') fc[k.replace('.IS', '')] = veri[k];
+    });
+  } catch (e) {}
   ciz();
   if (btn) btn.textContent = '↻ Yenile';
 }
