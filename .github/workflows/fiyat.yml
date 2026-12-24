@@ -15,23 +15,42 @@ jobs:
           node -e '
           (async () => {
             const out = {};
-            const bUrl = "https://" + ["bigpara","hurriyet","com","tr"].join(".") + "/api/v1/hisse/list";
-            const yUrl = "https://" + ["query2","finance","yahoo","com"].join(".") + "/v8/finance/chart/XU100.IS?interval=1d&range=5d";
+            const tvUrl = "https://" + ["scanner","tradingview","com"].join(".") + "/turkey/scan";
             try {
-              const r = await fetch(bUrl, { headers: { "User-Agent": "Mozilla/5.0" } });
+              const r = await fetch(tvUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  filter: [{ left: "exchange", operation: "equal", right: "BIST" }],
+                  columns: ["name", "close", "change"],
+                  range: [0, 800]
+                })
+              });
               const j = await r.json();
-              if (j?.data) j.data.forEach(i => {
-                if (i.kod && i.kapanis) {
-                  const f = parseFloat(i.kapanis), y = parseFloat(i.yuzdedegisim || 0);
-                  out[i.kod.toUpperCase()] = { f, o: f / (1 + y / 100), y };
+              if (j?.data) j.data.forEach(item => {
+                const kod = item.d[0]?.toUpperCase();
+                const f = parseFloat(item.d[1]);
+                const y = parseFloat(item.d[2] || 0);
+                if (kod && f > 0) {
+                  out[kod] = { f, o: f / (1 + y / 100), y };
                 }
               });
             } catch (e) {}
             try {
-              const yr = await fetch(yUrl, { headers: { "User-Agent": "Mozilla/5.0" } });
-              const yj = await yr.json();
-              const m = yj.chart.result[0].meta;
-              if (m?.regularMarketPrice) out["XU100"] = { f: m.regularMarketPrice, o: m.chartPreviousClose || m.regularMarketPrice, y: ((m.regularMarketPrice - m.chartPreviousClose) / m.chartPreviousClose) * 100 };
+              const idxR = await fetch(tvUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  symbols: { tickers: ["BIST:XU100"] },
+                  columns: ["close", "change"]
+                })
+              });
+              const idxJ = await idxR.json();
+              if (idxJ?.data?.[0]) {
+                const f = parseFloat(idxJ.data[0].d[0]);
+                const y = parseFloat(idxJ.data[0].d[1] || 0);
+                if (f > 0) out["XU100"] = { f, o: f / (1 + y / 100), y };
+              }
             } catch (e) {}
             require("fs").writeFileSync("fiyatlar.json", JSON.stringify(out));
           })();
