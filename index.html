@@ -141,22 +141,39 @@ const sv=()=>localStorage.setItem('bist_app',JSON.stringify(st));
 const tl=n=>'₺'+n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
 
 async function cek(s){
-  let sym=s=='XU100'?'XU100.IS':s+'.IS';
-  try{
-    let host=['query1','finance','yahoo','com'].join('.');
-    let pHost=['api','allorigins','win'].join('.');
-    let u='https://'+host+'/v8/finance/chart/'+sym+'?interval=1d&range=5d';
-    let r=await fetch('https://'+pHost+'/raw?url='+encodeURIComponent(u));
-    let d=await r.json(),m=d.chart.result[0].meta,f=m.regularMarketPrice,o=m.chartPreviousClose||f;
-    fc[s]={f,o,y:((f-o)/o)*100};
-  }catch(e){}
+  let sym = s == 'XU100' ? 'XU100.IS' : s + '.IS';
+  let yHost = ['query1', 'finance', 'yahoo', 'com'].join('.');
+  let yUrl = 'https://' + yHost + '/v8/finance/chart/' + sym + '?interval=1d&range=5d';
+  let kaynaklar = [
+    'https://' + ['corsproxy', 'io'].join('.') + '/?' + encodeURIComponent(yUrl),
+    'https://' + ['api', 'codetabs', 'com'].join('.') + '/v1/proxy?quest=' + encodeURIComponent(yUrl),
+    'https://' + ['api', 'allorigins', 'win'].join('.') + '/raw?url=' + encodeURIComponent(yUrl)
+  ];
+  for (let u of kaynaklar) {
+    try {
+      let r = await fetch(u);
+      if (!r.ok) continue;
+      let d = await r.json();
+      let m = d.chart.result[0].meta;
+      let f = m.regularMarketPrice;
+      let o = m.chartPreviousClose || f;
+      if (f) {
+        fc[s] = { f: f, o: o, y: ((f - o) / o) * 100 };
+        return;
+      }
+    } catch (e) {}
+  }
 }
 
 async function yenile(){
-  let h=Object.keys(st.pf[st.ak]||{});
-  await Promise.all(['XU100',...new Set([...h,...st.fv])].map(cek));
+  let btn = document.querySelector('.top .btn-sm');
+  if (btn) btn.textContent = '⏳ Bekle...';
+  let h = Object.keys(st.pf[st.ak] || {});
+  await Promise.all(['XU100', ...new Set([...h, ...st.fv])].map(cek));
   ciz();
+  if (btn) btn.textContent = '↻ Yenile';
 }
+
 
 function ciz(){
   if(fc.XU100){let x=fc.XU100;document.getElementById('xu').innerHTML=x.f.toLocaleString('tr-TR',{maximumFractionDigits:1})+' <span class="'+(x.y>=0?'t-pos':'t-neg')+'">'+(x.y>=0?'+':'')+'%'+x.y.toFixed(2)+'</span>';}
