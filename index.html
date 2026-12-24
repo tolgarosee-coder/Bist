@@ -48,7 +48,7 @@ html,body{background:#0b0d10;color:#f3f4f6;height:100%;overflow-y:auto;-webkit-o
   <div class="pill"><span class="dot"></span><span style="color:#9ca3af">BIST 100</span><b id="xu">...</b></div>
   <div style="display:flex;gap:6px">
     <button id="ust-fav-btn" class="btn-sm" style="color:#fbbf24" onclick="sekme(document.getElementById('v-fav').classList.contains('hide')?'fav':'port')">⭐ Favoriler</button>
-    <button class="btn-sm" onclick="yenile()">↻ Yenile</button>
+    <button id="btn-yenile" class="btn-sm" onclick="yenile()">↻ Yenile</button>
   </div>
 </div>
 
@@ -171,7 +171,7 @@ const sv=()=>localStorage.setItem('bist_app',JSON.stringify(st));
 const tl=n=>'₺'+n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
 
 async function yenile(){
-  let btn = document.querySelector('.top .btn-sm');
+  let btn = document.getElementById('btn-yenile');
   if (btn) btn.textContent = '⏳ Bekle...';
   try {
     let h = Object.keys(st.pf[st.ak] || {});
