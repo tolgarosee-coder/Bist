@@ -44,10 +44,14 @@ html,body{background:#0b0d10;color:#f3f4f6;height:100%;overflow-y:auto;-webkit-o
 </style>
 </head>
 <body>
-<div class="top">
+  <div class="top">
   <div class="pill"><span class="dot"></span><span style="color:#9ca3af">BIST 100</span><b id="xu">...</b></div>
-  <button class="btn-sm" onclick="yenile()">↻ Yenile</button>
+  <div style="display:flex;gap:6px">
+    <button id="ust-fav-btn" class="btn-sm" style="color:#fbbf24" onclick="sekme(document.getElementById('v-fav').classList.contains('hide')?'fav':'port')">⭐ Favoriler</button>
+    <button class="btn-sm" onclick="yenile()">↻ Yenile</button>
+  </div>
 </div>
+
 <div id="v-port" class="wrap">
   <div id="p-tabs" class="tabs"></div>
   <div class="bar">
