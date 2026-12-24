@@ -67,6 +67,16 @@ body{background:#0b0d10;color:#f3f4f6;padding-bottom:85px}
       <button id="b-top" class="act" onclick="mod('top')">Toplam</button>
     </div>
   </div>
+ <div id="grafik-kutu" class="card" style="display:none;flex-direction:column;align-items:stretch;gap:12px">
+  <div style="font-size:12px;color:#9ca3af;font-weight:600">📊 Portföy Dağılımı</div>
+  <div style="display:flex;align-items:center;gap:16px">
+    <div id="donut" style="width:94px;height:94px;border-radius:50%;flex-shrink:0;position:relative;display:flex;align-items:center;justify-content:center">
+      <div style="width:58px;height:58px;border-radius:50%;background:#14171c;font-size:10px;color:#9ca3af;display:flex;align-items:center;justify-content:center;font-weight:700">AĞIRLIK</div>
+    </div>
+    <div id="legend" style="flex:1;display:flex;flex-direction:column;gap:5px;font-size:11px"></div>
+  </div>
+</div>
+
   <div class="sec-head">
     <div><b>Hisselerim</b> <span id="h-say" style="background:#1c2026;padding:2px 7px;border-radius:6px;font-size:12px">0</span></div>
     <span onclick="pSil()" style="font-size:12px;color:#f87171">Portföyü Sil</span>
@@ -76,6 +86,7 @@ body{background:#0b0d10;color:#f3f4f6;padding-bottom:85px}
 <div id="v-fav" class="wrap hide">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
     <h3>Favorilerim ⭐</h3>
+  
     <button class="btn-sm" style="background:#10b981;color:#000" onclick="ac('m-fav')">+ Hisse Ekle</button>
   </div>
   <div id="f-list"></div>
@@ -173,6 +184,11 @@ function ciz(){
     let b=document.createElement('button');b.className='tab'+(p==st.ak?' act':'');b.textContent=p;
     b.onclick=()=>{st.ak=p;sv();yenile();};pt.appendChild(b);
   });
+  let yBtn=document.createElement('button');
+  yBtn.className='tab';yBtn.style.cssText='border-color:#10b981;color:#10b981;font-weight:700';
+  yBtn.textContent='+ Yeni Portföy';yBtn.onclick=()=>ac('m-yeni');
+  pt.appendChild(yBtn);
+
   document.getElementById('p-ad').textContent=st.ak;
   document.getElementById('b-gun').className=st.md=='gun'?'act':'';
   document.getElementById('b-top').className=st.md=='top'?'act':'';
@@ -188,6 +204,32 @@ function ciz(){
     let kz=st.md=='gun'?gk:(deg-mal),ky=st.md=='gun'?gy:(mal>0?((deg-mal)/mal)*100:0),pz=kz>=0;
     hl.innerHTML+=`<div class="card" onclick="hizli('${s}')"><div class="row"><div class="ico">${s.slice(0,4)}</div><div><b>${s}</b> <span style="font-size:12px;color:#9ca3af">${a} Adet</span><div style="font-size:12px;color:#9ca3af;margin-top:2px">${tl(f)} <span class="${gy>=0?'t-pos':'t-neg'}">${gy>=0?'+':''}%${gy.toFixed(2)}</span></div></div></div><div style="text-align:right"><b>${tl(deg)}</b> <span style="font-size:11px;color:#6b7280">${tl(m)}</span><div class="${pz?'t-pos':'t-neg'}" style="font-size:12px;font-weight:700;margin-top:2px">${pz?'+':''}${tl(kz)} (${pz?'+':''}%${ky.toFixed(2)})</div></div></div>`;
   });
+  let gkutu = document.getElementById('grafik-kutu');
+  if (tv > 0 && ks.length > 0) {
+    gkutu.style.display = 'flex';
+    const renkler = ['#10b981','#3b82f6','#f59e0b','#ec4899','#8b5cf6','#14b8a6','#f97316','#ef4444'];
+    let sirali = ks.map(s => {
+      let f = fc[s] ? fc[s].f : hs[s].m;
+      return { s: s, deg: hs[s].a * f };
+    }).sort((a, b) => b.deg - a.deg);
+
+    let aci = 0, grad = [], leg = '';
+    sirali.forEach((item, i) => {
+      let pay = (item.deg / tv) * 100;
+      let renk = renkler[i % renkler.length];
+      let yeniAci = aci + (pay * 3.6);
+      grad.push(`${renk} ${aci.toFixed(1)}deg ${yeniAci.toFixed(1)}deg`);
+      aci = yeniAci;
+      if (i < 5) {
+        leg += `<div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:${renk}"></span><b>${item.s}</b></div><span style="color:#9ca3af">%${pay.toFixed(1)}</span></div>`;
+      }
+    });
+    if (sirali.length > 5) leg += `<div style="color:#6b7280;font-size:10px">+${sirali.length - 5} diğer hisse</div>`;
+    document.getElementById('donut').style.background = `conic-gradient(${grad.join(',')})`;
+    document.getElementById('legend').innerHTML = leg;
+  } else {
+    gkutu.style.display = 'none';
+  }
 
   document.getElementById('t-var').textContent=tl(tv);
   let akz=st.md=='gun'?tg:(tv-tm),baz=st.md=='gun'?(tv-tg):tm,ay=baz>0?(akz/baz)*100:0,apz=akz>=0;
