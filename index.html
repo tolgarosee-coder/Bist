@@ -244,37 +244,32 @@ function topluKaydet(){
   });
   sv(); kapat('m-toplu'); document.getElementById('t-metin').value = ''; yenile();
 }
-let tumHisseler = JSON.parse(localStorage.getItem('bist_tam_liste') || '{}');
-fetch('/.netlify/functions/fiyat?liste=1').then(r => r.json()).then(d => {
-  if (d && Object.keys(d).length > 50) {
-    tumHisseler = Object.assign(tumHisseler, d);
-    localStorage.setItem('bist_tam_liste', JSON.stringify(tumHisseler));
-  }
-}).catch(()=>{});
-
-function trBuyuk(s) { return s.replace(/i/g, 'İ').replace(/ı/g, 'I').toUpperCase(); }
+const BIST_TUM = "A1CAP,ACSEL,ADEL,ADESE,ADGYO,AEFES,AFYON,AGESA,AGHOL,AGROT,AGYO,AHGAZ,AHSGY,AKBNK,AKCNS,AKENR,AKFGY,AKFYE,AKGRT,AKMGY,AKSA,AKSEN,AKSGY,AKSUE,AKYHO,ALARK,ALBRK,ALCAR,ALCTL,ALFAS,ALGYO,ALKA,ALKIM,ALKLC,ALMAD,ALTNY,ALVES,ANELE,ANGEN,ANHYT,ANSGR,ARASE,ARCLK,ARDYZ,ARENA,ARMGD,ARSAN,ARTMS,ARZUM,ASELS,ASGYO,ASTOR,ASUZU,ATAGY,ATAKP,ATATP,ATEKS,ATLAS,ATSYH,AVGYO,AVHOL,AVOD,AVPGY,AVTUR,AYCES,AYDEM,AYEN,AYES,AYGAZ,AZTEK,BAGFS,BAHKM,BAKAB,BALAT,BANVT,BARMA,BASCM,BASGZ,BAYRK,BEGYO,BERA,BESTE,BEYAZ,BFREN,BIENY,BIGCH,BIMAS,BINBN,BINHO,BIOEN,BIZIM,BJKAS,BLCYT,BMSCH,BMSTL,BNTAS,BOBET,BORLS,BORSK,BOSSA,BRISA,BRKO,BRKSN,BRKVY,BRLSM,BRMEN,BRSAN,BRYAT,BSOKE,BTCIM,BUCIM,BURCE,BURVA,BVSAN,BYDNR,CANTE,CASA,CATES,CCOLA,CELHA,CEMAS,CEMTS,CEMZY,CEOEM,CGCAM,CIMSA,CLEBI,CMBTN,CMENT,CONSE,COSMO,CRDFA,CRFSA,CUSAN,CVKMD,CWENE,DAGHL,DAGI,DAPGM,DARDL,DCTTR,DENGE,DERHL,DERIM,DESA,DESPC,DEVA,DGATE,DGGYO,DGNMO,DIRIT,DITAS,DMRGD,DMSAS,DNISI,DOAS,DOBUR,DOCO,DOFER,DOGUB,DOHOL,DOKTA,DURDO,DURKN,DYOBY,DZGYO,EBEBK,ECILC,ECZYT,EDATA,EDIP,EFORC,EGEEN,EGEPO,EGGUB,EGPRO,EGSER,EKGYO,EKIZ,EKOS,EKSUN,ELITE,EMKEL,EMNIS,ENERY,ENJSA,ENKAI,ENSRI,ENTRA,EPLAS,ERBOS,ERCB,EREGL,ERSU,ESCAR,ESCOM,ESEN,ETILR,ETYAT,EUHOL,EUKYO,EUPWR,EUREN,EUYO,EYGYO,FADE,FENER,FLAP,FMIZP,FONET,FORMT,FORTE,FRIGO,FROTO,FZLGY,GARAN,GARFA,GEDIK,GEDZA,GENIL,GENTS,GEREL,GESAN,GIPTA,GLBMD,GLCVY,GLRYH,GLYHO,GMTAS,GOKNR,GOLDA,GOLTS,GOODY,GOZDE,GRNYO,GRSEL,GRTHO,GSDDE,GSDHO,GSRAY,GUBRF,GUNDG,GWIND,GZNMI,HALKB,HATEK,HATSN,HDFGS,HEDEF,HEKTS,HKTM,HLGYO,HOROZ,HRKET,HTTBT,HUBVC,HUNER,HURGZ,ICBCT,ICUGS,IDGYO,IEYHO,IHAAS,IHEVA,IHGZT,IHLAS,IHLGM,IHYAY,IMASM,INDES,INFO,INGRM,INTEK,INTEM,INVEO,INVES,IPEKE,ISATR,ISBIR,ISBTR,ISCTR,ISDMR,ISFIN,ISGSY,ISGYO,ISIST,ISKPL,ISKUR,ISMEN,ISSEN,ISYAT,IZENR,IZFAS,IZINV,IZMDC,JANTS,KAPLM,KAREL,KARSN,KARTN,KARYE,KATMR,KAYSE,KBORU,KCAER,KCHOL,KENT,KERVN,KERVT,KFEIN,KGYO,KIMMR,KLGYO,KLKIM,KLMSN,KLNMA,KLRHO,KLSER,KLSYN,KMPUR,KNFRT,KOCMT,KONKA,KONTR,KONYA,KOPOL,KORDS,KOTON,KOZAA,KOZAL,KRDMA,KRDMB,KRDMD,KRGYO,KRONT,KRPLS,KRSTL,KRTEK,KRVGD,KSTUR,KTLEV,KTSKR,KUTPO,KUVVA,KUYAS,KZBGY,KZGYO,LIDER,LIDFA,LILAK,LINK,LKMNH,LMKDC,LOGO,LRSHO,LUKSK,LYDHO,LYDYE,MAALT,MACKO,MAGEN,MAKIM,MAKTK,MANAS,MARBL,MARKA,MARTI,MAVI,MEDTR,MEGAP,MEGMT,MEKAG,MEPET,MERCN,MERIT,MERKO,METRO,METUR,MGROS,MHRGY,MIATK,MMCAS,MNDRS,MNDTR,MOBTL,MOGAN,MPARK,MRGYO,MRSHL,MSGYO,MTRKS,MTRYO,MZHLD,NATEN,NETAS,NIBAS,NTGAZ,NTHOL,NUGYO,NUHCM,OBAMS,OBASE,ODAS,ODINE,OFSYM,ONCSM,ONRYT,ORCAY,ORGE,ORMA,OSMEN,OSTIM,OTKAR,OTTO,OYAKC,OYAYO,OYLUM,OYYAT,OZATD,OZGYO,OZKGY,OZRDN,OZSUB,OZYSR,PAGYO,PAMEL,PAPIL,PARSN,PASEU,PATEK,PCILT,PEHOL,PEKGY,PENGD,PENTA,PETKM,PETUN,PGSUS,PINSU,PKART,PKENT,PLTUR,PNLSN,PNSUT,POLHO,POLTK,PRDGS,PRKAB,PRKME,PRZMA,PSDTC,PSGYO,QNBFK,QNBFL,QUAGR,RALYH,RAYSG,REEDR,RGYAS,RNPOL,RODRG,ROYAL,RTALB,RUBNS,RUZYE,RYGYO,RYSAS,SAFKR,SAHOL,SAMAT,SANEL,SANFM,SANKO,SARKY,SASA,SAYAS,SDTTR,SEGMN,SEGYO,SEKFK,SEKUR,SELEC,SELGD,SELVA,SEYKM,SILVR,SISE,SKBNK,SKTAS,SKYLP,SKYMD,SMART,SMRTG,SNGYO,SNICA,SNKRN,SNPAM,SODSN,SOKE,SOKM,SONME,SRVGY,SUMAS,SUNTK,SURGY,SUWEN,TABGD,TARKM,TATEN,TATGD,TAVHL,TBORG,TCELL,TCKRC,TDGYO,TEKTU,TERA,TEZOL,TGSAS,THYAO,TKFEN,TKNSA,TLMAN,TMPOL,TMSN,TNZTP,TOASO,TRCAS,TRGYO,TRILC,TSGYO,TSKB,TSPOR,TTKOM,TTRAK,TUCLK,TUKAS,TUPRS,TUREX,TURGG,TURSG,UFUK,ULAS,ULKER,ULUFA,ULUSE,ULUUN,UMPAS,UNLU,USAK,UZERB,VAKBN,VAKFN,VAKKO,VANGD,VBTYZ,VERTU,VERUS,VESBE,VESTL,VKFYO,VKGYO,VKING,VRGYO,YAPRK,YATAS,YAYLA,YBTAS,YEOTK,YESIL,YGGYO,YGYO,YIGIT,YKBNK,YKSLN,YONGA,YUNSA,YYAPI,YYLGD,ZEDUR,ZOREN,ZRGYO".split(",");
 
 function hisseAra(aranan, kutuId) {
   let kutu = document.getElementById(kutuId);
-  let q = trBuyuk(aranan.trim());
+  let q = aranan.trim().toUpperCase();
   if (!q) { kutu.style.display = 'none'; return; }
-  let eslesenler = Object.keys(tumHisseler).filter(k =>
-    k.includes(q) || (tumHisseler[k].ad && trBuyuk(tumHisseler[k].ad).includes(q))
-  ).slice(0, 8);
-  if (eslesenler.length === 0) { kutu.style.display = 'none'; return; }
+  let eslesenler = BIST_TUM.filter(k => k.includes(q)).slice(0, 8);
+  if (eslesenler.length === 0) eslesenler = [q];
   kutu.innerHTML = '';
   eslesenler.forEach(kod => {
-    let fVar = tumHisseler[kod].f ? tl(tumHisseler[kod].f) : '';
+    let fBilgi = fc[kod] ? tl(fc[kod].f) : '';
     let div = document.createElement('div');
     div.style.cssText = 'padding:11px 12px;border-bottom:1px solid #262c36;display:flex;justify-content:space-between;align-items:center;font-size:13px;cursor:pointer';
-    div.innerHTML = '<div><b>' + kod + '</b> <span style="color:#9ca3af;font-size:11px">' + (tumHisseler[kod].ad || '') + '</span></div><b style="color:#10b981">' + fVar + '</b>';
-    div.onmousedown = div.onclick = function() {
+    div.innerHTML = '<div><b style="color:#fff">' + kod + '</b> <span style="color:#9ca3af;font-size:11px">BIST Pay</span></div><b style="color:#10b981">' + fBilgi + '</b>';
+    div.onclick = function() {
       let inp = kutuId === 'oneriler' ? document.getElementById('i-kod') : document.getElementById('f-kod');
       inp.value = kod;
-      if (kutuId === 'oneriler' && tumHisseler[kod].f && !document.getElementById('i-fiy').value) {
-        document.getElementById('i-fiy').value = tumHisseler[kod].f;
-      }
       kutu.style.display = 'none';
+      if (kutuId === 'oneriler') {
+        fetch('/.netlify/functions/fiyat?s=' + kod + '.IS').then(r => r.json()).then(d => {
+          if (d[kod + '.IS']) {
+            fc[kod] = d[kod + '.IS'];
+            if (!document.getElementById('i-fiy').value) document.getElementById('i-fiy').value = d[kod + '.IS'].f;
+          }
+        }).catch(()=>{});
+      }
     };
     kutu.appendChild(div);
   });
