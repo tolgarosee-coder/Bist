@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BIST Portföy</title>
+  <script src="https://telegram.org"></script>
+  <script src="https://tailwindcss.com"></script>
+  <style>
+    body { background-color: #0b0d10; color: #f3f4f6; font-family: -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; }
+    .card-bg { background-color: #14171c; }
+    .input-bg { background-color: #1c2026; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body class="pb-24">
+  <div class="sticky top-0 z-30 bg-[#0b0d10]/95 backdrop-blur border-b border-gray-800/80 px-4 py-2.5 flex items-center justify-between">
+    <div class="flex items-center space-x-2 text-xs font-medium bg-[#161a20] px-3 py-1.5 rounded-full border border-gray-800">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span class="text-gray-300">BIST 100</span>
+      <span id="xu100-price" class="text-white font-semibold">Yükleniyor...</span>
+    </div>
+    <button onclick="tumFiyatlariGuncelle()" class="text-xs bg-[#1c2026] active:scale-95 text-emerald-400 px-3 py-1.5 rounded-full font-medium border border-gray-800">↻ Yenile</button>
+  </div>
+
+  <div id="tab-portfoy" class="px-4 pt-3 space-y-4">
+    <div class="flex items-center space-x-2 overflow-x-auto no-scrollbar pb-1" id="portfoy-sekmeleri"></div>
+    <div class="flex space-x-2">
+      <button onclick="modalAc('modal-islem')" class="flex-1 input-bg text-left text-gray-400 text-sm px-4 py-3 rounded-xl border border-gray-800 flex items-center justify-between">
+        <span>🔍 Hisse ekle (THYAO, ISKPL)...</span>
+        <span class="text-emerald-400 font-bold text-lg leading-none">+</span>
+      </button>
+      <button onclick="modalAc('modal-bolunme')" class="input-bg px-3.5 py-3 rounded-xl border border-gray-800 text-amber-400 text-xs font-semibold flex flex-col items-center justify-center">
+        <span>✂️ Bölünme</span>
+      </button>
+    </div>
+
+    <div class="flex items-end justify-between pt-1">
+      <div>
+        <div class="text-xs text-gray-400 flex items-center space-x-1">
+          <span>Toplam Varlık</span>
+          <span id="aktif-portfoy-etiket" class="text-gray-500">• Ana Portföy</span>
+        </div>
+        <div id="toplam-varlik" class="text-3xl font-bold tracking-tight mt-0.5">₺0,00</div>
+        <div id="toplam-kz-rozet" class="inline-flex items-center space-x-1 text-xs font-semibold px-2.5 py-1 rounded-lg mt-2 bg-emerald-500/15 text-emerald-400">
+          <span>↗ +₺0,00 (%0,00)</span>
+        </div>
+      </div>
+      <div class="bg-[#161a20] p-1 rounded-xl border border-gray-800 flex text-xs font-medium">
+        <button id="btn-mod-gunluk" onclick="modDegistir('gunluk')" class="px-3 py-1.5 rounded-lg text-gray-400 transition">Günlük</button>
+        <button id="btn-mod-toplam" onclick="modDegistir('toplam')" class="px-3 py-1.5 rounded-lg bg-[#262b34] text-white transition">Toplam</button>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between pt-2 border-t border-gray-800/80">
+      <div class="flex items-center space-x-2">
+        <h2 class="text-base font-bold">Hisselerim</h2>
+        <span id="hisse-sayisi" class="text-xs bg-[#1c2026] text-gray-300 px-2 py-0.5 rounded-md font-semibold">0</span>
+      </div>
+      <button onclick="portfoySilOnay()" class="text-xs text-red-400/80">Portföyü Sil</button>
+    </div>
+    <div id="hisse-listesi" class="space-y-2.5"></div>
+  </div>
+
+  <div id="tab-favoriler" class="hidden px-4 pt-4 space-y-4">
+    <div class="flex items-center justify-between">
+      <h2 class="text-lg font-bold">Favorilerim ⭐</h2>
+      <button onclick="modalAc('modal-favori')" class="text-xs bg-emerald-500 text-black font-bold px-3 py-1.5 rounded-lg">+ Hisse Ekle</button>
+    </div>
+    <div id="favori-listesi" class="space-y-2.5"></div>
+  </div>
+
+  <div class="fixed bottom-0 inset-x-0 bg-[#12151a]/95 backdrop-blur border-t border-gray-800 px-6 py-2.5 flex items-center justify-around z-30">
+    <button onclick="sekmeDegistir('favoriler')" id="nav-favoriler" class="flex items-center space-x-2 px-4 py-2 rounded-full text-gray-400 text-sm font-medium"><span>⭐</span><span>Favoriler</span></button>
+    <button onclick="sekmeDegistir('portfoy')" id="nav-portfoy" class="flex items-center space-x-2 px-5 py-2 rounded-full bg-[#222730] text-white text-sm font-semibold"><span>◔</span><span>Portföy</span></button>
+    <button onclick="modalAc('modal-yeni-portfoy')" class="flex items-center space-x-2 px-4 py-2 rounded-full text-gray-400 text-sm font-medium"><span>📁</span><span>+ Portföy</span></button>
+  </div>
+
+  <div id="modal-islem" class="hidden fixed inset-0 bg-black/80 z-50 flex items-end justify-center p-4">
+    <div class="card-bg w-full max-w-md rounded-2xl p-5 border border-gray-800 space-y-4">
+      <div class="flex justify-between items-center"><h3 class="font-bold text-base">Hisse İşlemi Ekle</h3><button onclick="modalKapat('modal-islem')" class="text-gray-400 text-2xl">&times;</button></div>
+      <div class="grid grid-cols-2 gap-2 bg-[#0b0d10] p-1 rounded-xl">
+        <button id="islem-tip-al" onclick="islemTipiSec('AL')" class="py-2 rounded-lg bg-emerald-500 text-black font-bold text-xs">ALIŞ EKLE</button>
+        <button id="islem-tip-sat" onclick="islemTipiSec('SAT')" class="py-2 rounded-lg text-gray-400 font-bold text-xs">SATIŞ DÜŞ</button>
+      </div>
+      <div class="space-y-3">
+        <div><label class="text-xs text-gray-400">Hisse Kodu (BIST)</label><input id="inp-hisse" type="text" placeholder="Örn: ISKPL, THYAO" class="w-full mt-1 input-bg border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm uppercase text-white outline-none" /></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="text-xs text-gray-400">Adet (Lot)</label><input id="inp-adet" type="number" step="any" placeholder="100" class="w-full mt-1 input-bg border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" /></div>
+          <div><label class="text-xs text-gray-400">Fiyat / Maliyet (₺)</label><input id="inp-fiyat" type="number" step="any" placeholder="29.50" class="w-full mt-1 input-bg border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" /></div>
+        </div>
+      </div>
+      <button onclick="hisseIslemKaydet()" class="w-full bg-emerald-500 text-black font-bold py-3 rounded-xl text-sm">Kaydet ve Güncelle</button>
+    </div>
+  </div>
+
+  <div id="modal-bolunme" class="hidden fixed inset-0 bg-black/80 z-50 flex items-end justify-center p-4">
+    <div class="card-bg w-full max-w-md rounded-2xl p-5 border border-gray-800 space-y-4">
+      <div class="flex justify-between items-center"><h3 class="font-bold text-base text-amber-400">✂️ Sermaye Artırımı (Bölünme)</h3><button onclick="modalKapat('modal-bolunme')" class="text-gray-400 text-2xl">&times;</button></div>
+      <div class="space-y-3">
+        <div><label class="text-xs text-gray-400">Portföydeki Hisse</label><select id="bolunme-hisse-sec" class="w-full mt-1 input-bg border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"></select></div>
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="text-xs text-gray-400">Tür</label><select id="bolunme-tur" onchange="ruchanGosterGizle()" class="w-full mt-1 input-bg border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"><option value="bedelsiz">Bedelsiz (%)</option><option value="bedelli">Bedelli (%)</option></select></div>
+          <div><label class="text-xs text-gray-400">Bölünme Oranı (%)</label><input id="bolunme-oran" type="number" placeholder="Örn: 200" class="w-full mt-1 input-bg border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" /></div>
+        </div>
+        <div id="ruchan-alani" class="hidden"><label class="text-xs text-gray-400">Rüçhan Kullanım Fiyatı (₺)</label><input id="bolunme-ruchan" type="number" step="any" value="1.00" class="w-full mt-1 input-bg border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" /></div>
+      </div>
+      <button onclick="bolunmeUygula()" class="w-full bg-amber-400 text-black font-bold py-3 rounded-xl text-sm">Lot ve Maliyeti Güncelle</button>
+    </div>
+  </div>
+
+  <div id="modal-yeni-portfoy" class="hidden fixed inset-0 bg-black/80 z-50 flex items-end justify-center p-4">
+    <div class="card-bg w-full max-w-md rounded-2xl p-5 border border-gray-800 space-y-4">
+      <div class="flex justify-between items-center"><h3 class="font-bold text-base">📁 Yeni Sanal Portföy Aç</h3><button onclick="modalKapat('modal-yeni-portfoy')" class="text-gray-400 text-2xl">&times;</button></div>
+      <input id="inp-yeni-portfoy" type="text" placeholder="Örn: Temettü, Kısa Vade, BIST30" class="w-full input-bg border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+      <button onclick="yeniPortfoyOlustur()" class="w-full bg-emerald-500 text-black font-bold py-3 rounded-xl text-sm">Portföyü Oluştur</button>
+    </div>
+  </div>
+
+  <div id="modal-favori" class="hidden fixed inset-0 bg-black/80 z-50 flex items-end justify-center p-4">
+    <div class="card-bg w-full max-w-md rounded-2xl p-5 border border-gray-800 space-y-4">
+      <div class="flex justify-between items-center"><h3 class="font-bold text-base">⭐ Favorilere Hisse Ekle</h3><button onclick="modalKapat('modal-favori')" class="text-gray-400 text-2xl">&times;</button></div>
+      <input id="inp-favori" type="text" placeholder="Örn: CANTE, POLHO, ASELS" class="w-full input-bg border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm uppercase text-white outline-none" />
+#### 2. PARÇA (Hemen Altına Yapıştır — Tek Kutu Halinde)
+```html
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+      window.Telegram.WebApp.setHeaderColor('#0b0d10');
+      window.Telegram.WebApp.setBackgroundColor('#0b0d10');
+    }
+
+    let state = JSON.parse(localStorage.getItem('bist_miniapp_v3')) || {
+      aktifPortfoy: 'Ana Portföy',
+      gorunumModu: 'toplam',
+      portfoyler: {
+        'Ana Portföy': {
+          'ISKPL': { adet: 339, maliyet: 2.95 },
+          'EKIZ': { adet: 28, maliyet: 36.10 },
+          'RUZYE': { adet: 294, maliyet: 3.42 },
+          'BERA': { adet: 98, maliyet: 10.27 },
+          'ADEL': { adet: 47, maliyet: 21.30 },
+          'KRTEK': { adet: 222, maliyet: 4.51 }
+        }
+      },
+      favoriler: ['CANTE', 'POLHO', 'THYAO']
+    };
+
+    let fiyatCache = {};
+    let aktifIslemTipi = 'AL';
+
+    function kaydet() { localStorage.setItem('bist_miniapp_v3', JSON.stringify(state)); }
+
+    async function hisseFiyatGetir(sembol) {
+      const tamSembol = sembol === 'XU100' ? 'XU100.IS' : sembol.toUpperCase() + '.IS';
+      try {
+        const url = 'https://query1.finance.yahoo.com/v8/finance/chart/' + tamSembol + '?interval=1d&range=5d';
+        const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
+        const res = await fetch(proxyUrl);
+        const data = await res.json();
+        const meta = data.chart.result[0].meta;
+        const fiyat = meta.regularMarketPrice;
+        const onceki = meta.chartPreviousClose || fiyat;
+        const gunlukYuzde = ((fiyat - onceki) / onceki) * 100;
+        fiyatCache[sembol] = { fiyat: fiyat, onceki: onceki, gunlukYuzde: gunlukYuzde };
+        return fiyatCache[sembol];
+      } catch (e) { return fiyatCache[sembol] || null; }
+    }
+
+    async function tumFiyatlariGuncelle() {
+      const xu = await hisseFiyatGetir('XU100');
+      if (xu) {
+        const renk = xu.gunlukYuzde >= 0 ? 'text-emerald-400' : 'text-red-400';
+        const isaret = xu.gunlukYuzde >= 0 ? '+' : '';
+        document.getElementById('xu100-price').innerHTML = xu.fiyat.toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' <span class="' + renk + '">' + isaret + '%' + xu.gunlukYuzde.toFixed(2) + '</span>';
+      }
+      const hisseler = Object.keys(state.portfoyler[state.aktifPortfoy] || {});
+      const tumSemboller = Array.from(new Set(hisseler.concat(state.favoriler)));
+      await Promise.all(tumSemboller.map(function(s) { return hisseFiyatGetir(s); }));
+      ekraniCiz();
+    }
+
+    function formatTL(sayi) { return '₺' + sayi.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+    function ekraniCiz() {
+      const sekmeAlan = document.getElementById('portfoy-sekmeleri');
+      sekmeAlan.innerHTML = '';
+      Object.keys(state.portfoyler).forEach(function(pAd) {
+        const aktifMi = pAd === state.aktifPortfoy;
+        const btn = document.createElement('button');
+        btn.className = aktifMi ? 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-500 text-black whitespace-nowrap' : 'px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#161a20] text-gray-400 border border-gray-800 whitespace-nowrap';
+        btn.textContent = pAd;
+        btn.onclick = function() { state.aktifPortfoy = pAd; kaydet(); tumFiyatlariGuncelle(); };
+        sekmeAlan.appendChild(btn);
+      });
+
+      document.getElementById('aktif-portfoy-etiket').textContent = '• ' + state.aktifPortfoy;
+      document.getElementById('btn-mod-gunluk').className = state.gorunumModu === 'gunluk' ? 'px-3 py-1.5 rounded-lg bg-[#262b34] text-white transition' : 'px-3 py-1.5 rounded-lg text-gray-400 transition';
+      document.getElementById('btn-mod-toplam').className = state.gorunumModu === 'toplam' ? 'px-3 py-1.5 rounded-lg bg-[#262b34] text-white transition' : 'px-3 py-1.5 rounded-lg text-gray-400 transition';
+
+      const aktifHisseler = state.portfoyler[state.aktifPortfoy] || {};
+      const listeEl = document.getElementById('hisse-listesi');
+      listeEl.innerHTML = '';
+
+      let toplamVarlik = 0, toplamMaliyet = 0, toplamGunlukKZ = 0;
+      const semboller = Object.keys(aktifHisseler);
+      document.getElementById('hisse-sayisi').textContent = semboller.length;
+
+      semboller.forEach(function(sembol) {
+        const adet = aktifHisseler[sembol].adet, maliyet = aktifHisseler[sembol].maliyet;
+        const veri = fiyatCache[sembol];
+        const guncelFiyat = veri ? veri.fiyat : maliyet, oncekiFiyat = veri ? veri.onceki : maliyet, gunlukYuzde = veri ? veri.gunlukYuzde : 0;
+        const hisseDeger = adet * guncelFiyat, hisseMaliyet = adet * maliyet, gunlukKZ = (guncelFiyat - oncekiFiyat) * adet;
+
+        toplamVarlik += hisseDeger; toplamMaliyet += hisseMaliyet; toplamGunlukKZ += gunlukKZ;
+        const gosterilenKZ = state.gorunumModu === 'gunluk' ? gunlukKZ : (hisseDeger - hisseMaliyet);
+        const gosterilenYuzde = state.gorunumModu === 'gunluk' ? gunlukYuzde : (hisseMaliyet > 0 ? ((hisseDeger - hisseMaliyet) / hisseMaliyet) * 100 : 0);
+        const pozitif = gosterilenKZ >= 0, renkSinif = pozitif ? 'text-emerald-400' : 'text-red-400', isaret = pozitif ? '+' : '';
+        const gunlukRenk = gunlukYuzde >= 0 ? 'text-emerald-400' : 'text-red-400', gunlukIsaret = gunlukYuzde >= 0 ? '+' : '';
+
+        const kart = document.createElement('div');
+        kart.className = 'card-bg p-3.5 rounded-2xl border border-gray-800/80 flex items-center justify-between active:bg-[#1a1e24]';
+        kart.onclick = function() { hizliIslemAc(sembol); };
+        kart.innerHTML = '<div class="flex items-center space-x-3"><div class="w-10 h-10 rounded-full bg-[#222730] flex items-center justify-center font-bold text-xs text-emerald-400 border border-gray-700">' + sembol.slice(0, 4) + '</div><div><div class="flex items-center space-x-1.5"><span class="font-bold text-sm text-white">' + sembol + '</span><span class="text-xs text-gray-400">' + adet.toLocaleString('tr-TR') + ' Adet</span></div><div class="text-xs text-gray-400 mt-0.5">' + formatTL(guncelFiyat) + ' <span class="' + gunlukRenk + '">' + gunlukIsaret + '%' + gunlukYuzde.toFixed(2) + '</span></div></div></div><div class="text-right"><div class="font-bold text-sm text-white">' + formatTL(hisseDeger) + ' <span class="text-[11px] font-normal text-gray-500">' + formatTL(maliyet) + '</span></div><div class="text-xs font-semibold ' + renkSinif + ' mt-0.5">' + isaret + formatTL(gosterilenKZ) + ' (' + isaret + '%' + gosterilenYuzde.toFixed(2) + ')</div></div>';
+        listeEl.appendChild(kart);
+      });
+
+      document.getElementById('toplam-varlik').textContent = formatTL(toplamVarlik);
+      const anaKZ = state.gorunumModu === 'gunluk' ? toplamGunlukKZ : (toplamVarlik - toplamMaliyet);
+      const bazDeger = state.gorunumModu === 'gunluk' ? (toplamVarlik - toplamGunlukKZ) : toplamMaliyet;
+      const anaYuzde = bazDeger > 0 ? (anaKZ / bazDeger) * 100 : 0;
+      const rozet = document.getElementById('toplam-kz-rozet'), pozitifGenel = anaKZ >= 0;
+      rozet.className = pozitifGenel ? 'inline-flex items-center space-x-1 text-xs font-semibold px-2.5 py-1 rounded-lg mt-2 bg-emerald-500/15 text-emerald-400' : 'inline-flex items-center space-x-1 text-xs font-semibold px-2.5 py-1 rounded-lg mt-2 bg-red-500/15 text-red-400';
+      rozet.innerHTML = '<span>' + (pozitifGenel ? '↗ +' : '↘ ') + formatTL(anaKZ) + ' (' + (pozitifGenel ? '+' : '') + '%' + anaYuzde.toFixed(2) + ')</span>';
+
+      const favEl = document.getElementById('favori-listesi');
+      favEl.innerHTML = '';
+      state.favoriler.forEach(function(sembol) {
+        const veri = fiyatCache[sembol], fiyat = veri ? formatTL(veri.fiyat) : '---', yuzde = veri ? veri.gunlukYuzde : 0, poz = yuzde >= 0;
+        const div = document.createElement('div');
+        div.className = 'card-bg p-3.5 rounded-2xl border border-gray-800/80 flex items-center justify-between';
+        div.innerHTML = '<div><div class="font-bold text-sm text-white">' + sembol + '</div><div class="text-xs text-gray-500">BIST Pay Piyasası</div></div><div class="flex items-center space-x-3"><div class="text-right"><div class="font-bold text-sm text-white">' + fiyat + '</div><span class="text-xs font-semibold px-2 py-0.5 rounded ' + (poz ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400') + '">' + (poz ? '+' : '') + '%' + yuzde.toFixed(2) + '</span></div><button onclick="favoriSil(\'' + sembol + '\')" class="text-gray-500 hover:text-red-400 text-lg px-1">&times;</button></div>';
+        favEl.appendChild(div);
+      });
+    }
+
+    function modDegistir(mod) { state.gorunumModu = mod; kaydet(); ekraniCiz(); }
+    function sekmeDegistir(sekme) {
+      document.getElementById('tab-portfoy').classList.toggle('hidden', sekme !== 'portfoy');
+      document.getElementById('tab-favoriler').classList.toggle('hidden', sekme !== 'favoriler');
+      document.getElementById('nav-portfoy').className = sekme === 'portfoy' ? 'flex items-center space-x-2 px-5 py-2 rounded-full bg-[#222730] text-white text-sm font-semibold' : 'flex items-center space-x-2 px-4 py-2 rounded-full text-gray-400 text-sm font-medium';
+      document.getElementById('nav-favoriler').className = sekme === 'favoriler' ? 'flex items-center space-x-2 px-5 py-2 rounded-full bg-[#222730] text-white text-sm font-semibold' : 'flex items-center space-x-2 px-4 py-2 rounded-full text-gray-400 text-sm font-medium';
+    }
+    function modalAc(id) {
+      if (id === 'modal-bolunme') {
+        const sel = document.getElementById('bolunme-hisse-sec'); sel.innerHTML = '';
+        Object.keys(state.portfoyler[state.aktifPortfoy] || {}).forEach(function(h) { sel.innerHTML += '<option value="' + h + '">' + h + '</option>'; });
+      }
+      document.getElementById(id).classList.remove('hidden');
+    }
+    function modalKapat(id) { document.getElementById(id).classList.add('hidden'); }
+function hizliIslemAc(sembol) { document.getElementById('inp-hisse').value = sembol; modalAc('modal-islem'); }
+function islemTipiSec(tip) {
+aktifIslemTipi = tip;
+document.getElementById('islem-tip-al').className = tip === 'AL' ? 'py-2 rounded-lg bg-emerald-500 text-black font-bold text-xs' : 'py-2 rounded-lg text-gray-400 font-bold text-xs';
+document.getElementById('islem-tip-sat').className = tip === 'SAT' ? 'py-2 rounded-lg bg-red-500 text-white font-bold text-xs' : 'py-2 rounded-lg text-gray-400 font-bold text-xs';
+}
+function hisseIslemKaydet() {
+const hisse = document.getElementById('inp-hisse').value.trim().toUpperCase(), adet = parseFloat(document.getElementById('inp-adet').value), fiyat = parseFloat(document.getElementById('inp-fiyat').value);
+if (!hisse || isNaN(adet) || adet <= 0) return;
+const portfoy = state.portfoyler[state.aktifPortfoy];
+if (aktifIslemTipi === 'AL') {
+if (isNaN(fiyat) || fiyat <= 0) return;
+if (portfoy[hisse]) { const yeniAdet = portfoy[hisse].adet + adet; portfoy[hisse] = { adet: yeniAdet, maliyet: ((portfoy[hisse].adet * portfoy[hisse].maliyet) + (adet * fiyat)) / yeniAdet }; }
+else { portfoy[hisse] = { adet: adet, maliyet: fiyat }; }
+} else if (portfoy[hisse]) {
+if (adet >= portfoy[hisse].adet) delete portfoy[hisse]; else portfoy[hisse].adet -= adet;
+}
+kaydet(); modalKapat('modal-islem'); document.getElementById('inp-hisse').value = ''; document.getElementById('inp-adet').value = ''; document.getElementById('inp-fiyat').value = ''; tumFiyatlariGuncelle();
+}
+function ruchanGosterGizle() { document.getElementById('ruchan-alani').classList.toggle('hidden', document.getElementById('bolunme-tur').value !== 'bedelli'); }
+function bolunmeUygula() {
+const hisse = document.getElementById('bolunme-hisse-sec').value, tur = document.getElementById('bolunme-tur').value, oran = parseFloat(document.getElementById('bolunme-oran').value), ruchan = parseFloat(document.getElementById('bolunme-ruchan').value) || 1.0;
+const portfoy = state.portfoyler[state.aktifPortfoy];
+if (!hisse || !portfoy[hisse] || isNaN(oran) || oran <= 0) return;
+const bOran = oran / 100, katsayi = 1 + bOran, eskiAdet = portfoy[hisse].adet, eskiMaliyet = portfoy[hisse].maliyet;
+portfoy[hisse].adet = eskiAdet * katsayi;
+portfoy[hisse].maliyet = tur === 'bedelsiz' ? (eskiMaliyet / katsayi) : ((eskiMaliyet + (bOran * ruchan)) / katsayi);
+kaydet(); modalKapat('modal-bolunme'); document.getElementById('bolunme-oran').value = ''; ekraniCiz();
+}
+function yeniPortfoyOlustur() {
+const ad = document.getElementById('inp-yeni-portfoy').value.trim();
+if (!ad) return;
+if (!state.portfoyler[ad]) state.portfoyler[ad] = {};
+state.aktifPortfoy = ad; kaydet(); modalKapat('modal-yeni-portfoy'); document.getElementById('inp-yeni-portfoy').value = ''; ekraniCiz();
+}
+function portfoySilOnay() {
+const isimler = Object.keys(state.portfoyler);
+if (isimler.length <= 1) return alert('En az 1 portföy kalmalıdır.');
+if (confirm('"' + state.aktifPortfoy + '" portföyünü silmek istediğine emin misin?')) {
+delete state.portfoyler[state.aktifPortfoy]; state.aktifPortfoy = Object.keys(state.portfoyler)[0]; kaydet(); tumFiyatlariGuncelle();
+}
+}
+function favoriEkle() {
+const h = document.getElementById('inp-favori').value.trim().toUpperCase();
+if (h && state.favoriler.indexOf(h) === -1) { state.favoriler.push(h); kaydet(); }
+modalKapat('modal-favori'); document.getElementById('inp-favori').value = ''; tumFiyatlariGuncelle();
+}
+function favoriSil(h) { state.favoriler = state.favoriler.filter(function(x) { return x !== h; }); kaydet(); ekraniCiz(); }
+ekraniCiz();
+tumFiyatlariGuncelle();
