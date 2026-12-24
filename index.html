@@ -132,8 +132,11 @@ body{background:#0b0d10;color:#f3f4f6;padding-bottom:85px}
 </div></div>
 
 <div id="m-fav" class="modal"><div class="mbox">
-  <div style="display:flex;justify-content:space-between;margin-bottom:12px"><b>⭐ Favori Ekle</b><span onclick="kapat('m-fav')" style="font-size:20px">✕</span></div>
-  <input id="f-kod" class="inp" placeholder="Hisse Kodu (Örn: ASELS)" style="text-transform:uppercase">
+  <div style="display:flex;justify-content:space-between;margin-bottom:12px"><b>⭐ Favori Ekle</b><span onclick="kapat('m-fav')" style="font-size:20px">✕</span></<div style="position:relative">
+  <input id="f-kod" class="inp" placeholder="Hisse Kodu (Örn: ASELS)" style="text-transform:uppercase" oninput="hisseAra(this.value,'f-oneriler')" onkeyup="hisseAra(this.value,'f-oneriler')" autocomplete="off">
+  <div id="f-oneriler" style="position:absolute;top:52px;left:0;right:0;background:#1c2026;border:1px solid #10b981;border-radius:10px;max-height:170px;overflow-y:auto;z-index:99;display:none"></div>
+</div>
+ 
   <button class="btn-full" onclick="favEkle()">Ekle</button>
 </div></div>
 
