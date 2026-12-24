@@ -135,8 +135,10 @@ const tl=n=>'₺'+n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFract
 async function cek(s){
   let sym=s=='XU100'?'XU100.IS':s+'.IS';
   try{
-    let u='https://yahoo.com';
-    let r=await fetch('https://allorigins.win);
+    let host=['query1','finance','yahoo','com'].join('.');
+    let pHost=['api','allorigins','win'].join('.');
+    let u='https://'+host+'/v8/finance/chart/'+sym+'?interval=1d&range=5d';
+    let r=await fetch('https://'+pHost+'/raw?url='+encodeURIComponent(u));
     let d=await r.json(),m=d.chart.result[0].meta,f=m.regularMarketPrice,o=m.chartPreviousClose||f;
     fc[s]={f,o,y:((f-o)/o)*100};
   }catch(e){}
