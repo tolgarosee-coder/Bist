@@ -1,4 +1,5 @@
 export default async function handler(req, res) {
+    res.setHeader("Access-Control-Allow-Origin", "*");
   const semboller = (req.query.s || "XU100.IS").split(",");
   const sonuclar = {};
   const bHost = ["bigpara", "hurriyet", "com", "tr"].join(".");
