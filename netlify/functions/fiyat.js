@@ -7,8 +7,11 @@ exports.handler = async function(event) {
     const gSym = kod === "XU100" ? "XU100:INDEXIST" : `${kod}:IST`;
     try {
       const gHost = ["www", "google", "com"].join(".");
-      const res = await fetch(`https://${gHost}/finance/quote/${gSym}`, {
-        headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" }
+      const res = await fetch(`https://${gHost}/finance/quote/${gSym}?hl=en`, {
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+          "Cookie": "CONSENT=YES+cb; SOCS=CAI"
+        }
       });
       const html = await res.text();
       const fMatch = html.match(/data-last-price="([0-9.]+)"/);
@@ -27,4 +30,3 @@ exports.handler = async function(event) {
     body: JSON.stringify(sonuclar)
   };
 };
-
