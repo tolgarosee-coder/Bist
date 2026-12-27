@@ -757,7 +757,8 @@ function dSekme(ad){
   });
   if(ad === 'grafik' && seciliHisse){
     let box = document.getElementById('tv-chart-box');
-    box.innerHTML = '<iframe src="https://tradingview.com:' + seciliHisse + '&interval=D&theme=dark&style=1&locale=tr&hide_top_toolbar=1&hide_legend=1&save_image=0" style="width:100%;height:100%;border:none"></iframe>';
+    let tvWidgetUrl = 'https://s.' + ['tradingview','com'].join('.') + '/widgetembed/?symbol=BIST%3A' + seciliHisse + '&interval=D&hidesidetoolbar=1&symboledit=0&saveimage=0&toolbarbg=0b0d10&studies=%5B%5D&theme=dark&style=1&timezone=Europe%2FIstanbul&locale=tr';
+    box.innerHTML = '<iframe src="' + tvWidgetUrl + '" style="width:100%;height:100%;border:none" allowtransparency="true" frameborder="0"></iframe>';
   }
 }
 
