@@ -78,7 +78,17 @@ html,body{background:#0b0d10;color:#f3f4f6;min-height:100vh;overflow-y:auto;-web
 .mini-strip{background:#1c2026;border:1px solid #262c36;border-radius:12px;padding:9px 12px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;font-size:11px}
 .karne-box{background:linear-gradient(145deg,#131920 0%,#0d1117 100%);border:1px solid #10b98155;border-radius:18px;padding:18px;position:relative;overflow:hidden}
 .toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#1c2026;border:1px solid #10b981;color:#fff;padding:10px 16px;border-radius:12px;font-size:12px;font-weight:600;z-index:120;box-shadow:0 10px 25px #000000aa;display:none;max-width:90%;text-align:center}
-</style>
+.analiz-card{background:#0b111d;border:1px solid #1e293b;border-radius:18px;padding:18px;color:#f8fafc;font-family:-apple-system,sans-serif}
+.a-pill{display:inline-block;background:#172554;color:#60a5fa;border:1px solid #1d4ed8;font-size:10px;font-weight:800;padding:4px 10px;border-radius:99px;letter-spacing:0.4px}
+.a-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.a-box{background:#111827;border:1px solid #1f2937;border-radius:12px;padding:10px 8px}
+.a-box b{font-size:15px;display:block;margin-bottom:3px}
+.a-box span{font-size:10px;color:#9ca3af}
+.a-sec-pos{background:#06281e;border:1px solid #065f46;border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.a-sec-neg{background:#2a0e14;border:1px solid #7f1d1d;border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.a-sec-warn{background:#231b0d;border:1px solid #78350f;border-radius:14px;padding:12px 14px}
+.a-list{margin:6px 0 0 15px;font-size:12px;line-height:1.55;color:#e2e8f0}
+</style>  
 </head>
 <body>
 <div id="toast" class="toast"></div>
@@ -170,14 +180,29 @@ html,body{background:#0b0d10;color:#f3f4f6;min-height:100vh;overflow-y:auto;-web
 <div id="v-tarama" class="wrap hide">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
     <div>
-      <h3 style="font-size:16px">🎯 Günlük En Yüksek Puanlı</h3>
-      <div style="font-size:11px;color:#9ca3af;margin-top:2px">5'li İndikatör Onayı + Hacim + STOP / TP1-2-3</div>
+      <h3 style="font-size:16px">🎯 Akıllı BIST Taraması</h3>
+      <div style="font-size:11px;color:#9ca3af;margin-top:2px">Teknik İndikatör veya Bilanço Dip Dönüş Analizi</div>
     </div>
-    <button id="btn-tara" class="btn-sm" style="background:#60a5fa;color:#000" onclick="taramaBaslat()">▶ Taramayı Başlat</button>
   </div>
-  <div id="tar-durum" style="font-size:12px;color:#9ca3af;margin-bottom:12px">Tüm BIST hisselerini canlı taramak için butona bas.</div>
+  <div class="grid2" style="margin-bottom:10px">
+    <button id="btn-tara" class="btn-sm" style="background:#60a5fa;color:#000;padding:10px;border-radius:11px" onclick="taramaBaslat()">▶ 5'li Teknik Tara</button>
+    <button id="btn-dip-tara" class="btn-sm" style="background:#10b981;color:#000;padding:10px;border-radius:11px" onclick="dipBilancoTarama()">💎 Bilanço & Dip Tara</button>
+  </div>
+  <div id="tar-durum" style="font-size:12px;color:#9ca3af;margin-bottom:12px">Canlı tarama başlatmak için yukarıdan bir strateji seç.</div>
   <div id="tar-list"></div>
 </div>
+
+<div id="m-analiz-kart" class="modal" onclick="if(event.target===this)kapat('m-analiz-kart')">
+  <div class="mbox" style="padding:12px;background:#080c14">
+    <div id="analiz-kart-icerik" class="analiz-card"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:10px">
+      <button id="ak-port-btn" style="background:#10b981;color:#000;border:none;padding:11px;border-radius:11px;font-weight:700;font-size:12px;cursor:pointer">+ Portföye Al</button>
+      <button onclick="analizKartKopyala()" style="background:#1d4ed8;color:#fff;border:none;padding:11px;border-radius:11px;font-weight:700;font-size:12px;cursor:pointer">📋 Notu Kopyala</button>
+      <button onclick="kapat('m-analiz-kart')" style="background:#1f2937;color:#9ca3af;border:none;padding:11px 14px;border-radius:11px;font-weight:700;font-size:12px;cursor:pointer">✕</button>
+    </div>
+  </div>
+</div>
+
 <div id="m-detay" class="modal" onclick="if(event.target===this)kapat('m-detay')">
   <div class="mbox">
     <div style="display:flex;justify-content:space-between;align-items:flex-start">
@@ -1029,6 +1054,142 @@ function favEkle(){ let h=document.getElementById('f-kod').value.trim().toUpperC
 function favSil(h){ st.fv=st.fv.filter(x=>x!=h); sv(); ciz(); }
 
 ciz(); yenile();
+window._dipListe = [];
+async function dipBilancoTarama(){
+  let btn = document.getElementById('btn-dip-tara'), dur = document.getElementById('tar-durum'), list = document.getElementById('tar-list');
+  btn.disabled = true; btn.textContent = '⏳ Bilançolar Taranıyor...';
+  dur.textContent = 'BIST şirketleri çeyreklik FAVÖK, Ciro, Marj, PD/DD ve zirveden düşüş kriterleriyle taranıyor...';
+  list.innerHTML = '';
+
+  try{
+    let tvUrl = 'https://scanner.' + ['tradingview','com'].join('.') + '/turkey/scan';
+    let res = await fetch(tvUrl, {
+      method: 'POST', headers: {'Content-Type': 'text/plain;charset=UTF-8'},
+      body: JSON.stringify({
+        filter: [
+          {left:'exchange',operation:'equal',right:'BIST'},
+          {left:'type',operation:'equal',right:'stock'},
+          {left:'volume',operation:'greater',right:50000}
+        ],
+        options: {lang: 'tr'}, symbols: {query: {types: []}, tickers: []},
+        columns: [
+          'name','description','close','change','low','EMA50','price_52_week_high',
+          'ebitda_yoy_growth_quarterly','total_revenue_yoy_growth_quarterly',
+          'gross_margin_ttm','operating_margin_ttm','price_book_fq',
+          'net_debt','current_ratio','total_equity','price_earnings_ttm','logoid'
+        ],
+        sort: {sortBy: 'market_cap_basic', sortOrder: 'desc'},
+        range: [0, 650]
+      })
+    });
+    if(!res.ok) throw new Error();
+    let j = await res.json(), adaylar = [];
+
+    (j.data || []).forEach(item => {
+      let d = item.d;
+      let kod=d[0], ad=d[1], cls=d[2], chg=d[3], lo=d[4], ema50=d[5], w52h=d[6];
+      let favokBuyume=d[7], ciroBuyume=d[8], brutMarj=d[9], esasMarj=d[10], pddd=d[11];
+      let netBorc=d[12], cariOran=d[13], ozkaynak=d[14], fk=d[15], logoid=d[16];
+
+      if(!cls || !w52h || w52h <= 0) return;
+      if(logoid) fc[kod] = Object.assign(fc[kod] || {}, {logo: logoid, f: cls, y: chg});
+
+      let zirveDusus = ((cls - w52h) / w52h) * 100; // Negatif yüzde (Örn: -45.3)
+      let k1 = zirveDusus <= -20 && zirveDusus >= -75; // Dip bölgede
+      let k2 = favokBuyume != null && favokBuyume > 10; // Çeyreklik FAVÖK sıçraması
+      let k3 = ciroBuyume != null && ciroBuyume > 10; // Çeyreklik Ciro büyümesi
+      let k4 = brutMarj != null && brutMarj >= 15; // Güçlü brüt marj
+      let k5 = pddd != null && pddd > 0 && pddd <= 2.5; // Ucuz çarpan
+      let k6 = ema50 != null && cls >= ema50 * 0.92; // Trend dönüş eşiğinde
+
+      let skor = (k1?1:0) + (k2?1:0) + (k3?1:0) + (k4?1:0) + (k5?1:0) + (k6?1:0);
+      if(skor >= 4 && k1){
+        let dipEsik = Math.min(lo || cls*0.95, ema50 ? ema50*0.88 : cls*0.90);
+        adaylar.push({
+          kod, ad, cls, chg, zirveDusus, favokBuyume, ciroBuyume,
+          brutMarj, esasMarj, pddd, netBorc, cariOran, ozkaynak, fk,
+          ema50: ema50 || cls*1.03, dipEsik, skor
+        });
+      }
+    });
+
+    adaylar.sort((a,b) => b.skor - a.skor || (b.favokBuyume||0) - (a.favokBuyume||0));
+    window._dipListe = adaylar;
+
+    if(!adaylar.length){
+      dur.textContent = 'Kriterleri karşılayan dip dönüş hissesi bulunamadı.';
+    } else {
+      dur.innerHTML = '💎 Bilanço & Dip Dönüş kriterine uyan <b style="color:#10b981">' + adaylar.length + ' hisse</b> bulundu (Analiz kartı için tıkla):';
+      adaylar.forEach((h, idx) => {
+        list.innerHTML += '<div class="card" onclick="analizKartAc(' + idx + ')">' +
+          '<div class="row">' + logoHtmlOlustur(h.kod) + '<div><b>' + h.kod + '</b> <span class="a-pill" style="margin-left:4px">SKOR: ' + h.skor + '/6</span><div style="font-size:11px;color:#9ca3af;margin-top:3px">Zirveden: <b class="t-neg">%' + h.zirveDusus.toFixed(1) + '</b> • PD/DD: <b>' + (h.pddd?h.pddd.toFixed(2)+'x':'-') + '</b></div></div></div>' +
+          '<div style="text-align:right"><b>' + tl(h.cls) + '</b><div style="font-size:11px;color:#60a5fa;font-weight:700;margin-top:2px">Kartı Aç ↗</div></div>' +
+        '</div>';
+      });
+    }
+  }catch(e){
+    dur.textContent = 'Bilanço taraması sırasında bağlantı hatası oluştu.';
+  }
+  btn.disabled = false; btn.textContent = '💎 Bilanço & Dip Tara';
+}
+
+function analizKartAc(idx){
+  let h = window._dipListe[idx];
+  if(!h) return;
+  let tarih = new Date().toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit'});
+
+  // İyi Taraf Maddeleri
+  let iyi = [];
+  if(h.favokBuyume != null) iyi.push('Çeyreklik FAVÖK ' + (h.favokBuyume>=0?'+':'') + '%' + h.favokBuyume.toFixed(1) + (h.favokBuyume>20?' sıçradı':' değişti'));
+  if(h.ciroBuyume != null) iyi.push('Çeyreklik Ciro ' + (h.ciroBuyume>=0?'+':'') + '%' + h.ciroBuyume.toFixed(1) + (h.ciroBuyume>15?' büyüdü':' seviyesinde'));
+  if(h.brutMarj != null) iyi.push('Brüt Kâr Marjı (%' + h.brutMarj.toFixed(1) + ')' + (h.esasMarj!=null ? ' & Esas Faaliyet (%' + h.esasMarj.toFixed(1) + ')' : ''));
+  if(h.pddd != null) iyi.push((h.pddd <= 1.5 ? 'Defter değerine yakın ucuz çarpan' : 'Piyasa çarpanı') + ' (PD/DD: ' + h.pddd.toFixed(2) + 'x)');
+
+  // Risk Tarafı Maddeleri
+  let risk = [];
+  let borcMr = h.netBorc != null ? (h.netBorc / 1e9).toFixed(2) + ' Mr TL' : 'Veri yok';
+  let cariTxt = h.cariOran != null ? h.cariOran.toFixed(2) + 'x' : '-';
+  risk.push('Net borç ' + borcMr + ' | Cari oran ' + cariTxt);
+  let ozMr = h.ozkaynak != null ? (h.ozkaynak / 1e9).toFixed(2) + ' Mr TL' : '-';
+  let fkTxt = h.fk != null && h.fk > 0 ? h.fk.toFixed(1) + 'x' : 'Zarar/Yok';
+  risk.push('Özkaynak: ' + ozMr + ' | F/K: ' + fkTxt);
+
+  window._aktifAnalizMetin = '📌 HİSSE ANALİZ NOTU • SKOR: ' + h.skor + '/6\n' + h.kod + ' - Operasyon Dönüyor, Dip Bölge Analizi\n' +
+    'Spot: ' + h.cls.toFixed(2) + ' TL | Zirveden: %' + h.zirveDusus.toFixed(1) + ' | Brüt Marj: %' + (h.brutMarj?h.brutMarj.toFixed(1):'-') + '\n' +
+    '✅ İYİ TARAF:\n• ' + iyi.join('\n• ') + '\n⚠️ RİSK TARAFI:\n• ' + risk.join('\n• ') + '\n' +
+    '🎯 Dip Eşiği: ' + h.dipEsik.toFixed(2) + ' TL | Trend Teyidi (50 EMA): ' + h.ema50.toFixed(2) + ' TL Üstü\nYatırım tavsiyesi değildir (YTD).';
+
+  document.getElementById('ak-port-btn').onclick = function(){ kapat('m-analiz-kart'); taramaTekEkle(h.kod, h.cls); };
+
+  document.getElementById('analiz-kart-icerik').innerHTML =
+    '<div class="a-pill">BİLANÇO & DİP ANALİZİ • SKOR: ' + h.skor + '/6</div>' +
+    '<div style="font-size:30px;font-weight:900;letter-spacing:-0.5px;margin-top:10px">' + h.kod + '</div>' +
+    '<div style="font-size:15px;font-weight:700;color:#fbbf24;margin-top:2px">Operasyon Dönüyor, Dip Bölge Analizi</div>' +
+    '<div class="a-grid3">' +
+      '<div class="a-box"><b>' + h.cls.toFixed(2) + ' TL</b><span>Spot Fiyat (' + tarih + ')</span></div>' +
+      '<div class="a-box"><b class="t-neg">%' + h.zirveDusus.toFixed(1) + '</b><span>Zirveden Düşüş</span></div>' +
+      '<div class="a-box"><b class="t-pos">%' + (h.brutMarj ? h.brutMarj.toFixed(1) : '-') + '</b><span>Brüt Kâr Marjı</span></div>' +
+    '</div>' +
+    '<div class="a-sec-pos"><div style="font-size:11px;font-weight:800;color:#34d399;letter-spacing:0.3px">İYİ TARAF • DÖNÜŞ SİNYALİ</div><ul class="a-list">' + iyi.map(x => '<li>' + x + '</li>').join('') + '</ul></div>' +
+    '<div class="a-sec-neg"><div style="font-size:11px;font-weight:800;color:#f87171;letter-spacing:0.3px">RİSK TARAFI • BİLANÇO BASKISI</div><ul class="a-list">' + risk.map(x => '<li>' + x + '</li>').join('') + '</ul></div>' +
+    '<div class="a-sec-warn"><div style="font-size:11px;font-weight:800;color:#fbbf24;letter-spacing:0.3px;margin-bottom:8px">TEKNİK TAKİP SEVİYELERİ</div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-end">' +
+        '<div><div style="font-size:10px;color:#9ca3af">Dip Risk Eşiği</div><b style="font-size:16px;color:#fbbf24">' + h.dipEsik.toFixed(2) + ' TL</b></div>' +
+        '<div style="text-align:right"><div style="font-size:10px;color:#9ca3af">Trend Teyidi (50 EMA)</div><b style="font-size:16px;color:#34d399">' + h.ema50.toFixed(2) + ' TL Üstü</b></div>' +
+      '</div>' +
+    '</div>' +
+    '<div style="font-size:10px;color:#64748b;margin-top:10px">Yatırım tavsiyesi değildir (YTD). Canlı tarama verilerinden üretilmiştir.</div>';
+
+  ac('m-analiz-kart');
+}
+
+function analizKartKopyala(){
+  if(navigator.clipboard && window._aktifAnalizMetin){
+    navigator.clipboard.writeText(window._aktifAnalizMetin);
+    bildirimGoster('📋 Analiz kartı metni panoya kopyalandı!');
+  }
+}
+
 </script>
 </body>
 </html>
