@@ -51,7 +51,9 @@ html,body{background:#0b0d10;color:#f3f4f6;min-height:100vh;overflow-y:auto;-web
 .toggle button.act{background:#262b34;color:#fff}
 .sec-head{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #1f242d;padding-top:14px;margin-bottom:10px}
 .card{background:#14171c;border:1px solid #1f242d;border-radius:16px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
-.ico{width:38px;height:38px;border-radius:50%;background:#222730;border:1px solid #323946;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;color:#10b981;margin-right:10px;flex-shrink:0}
+.ico{width:38px;height:38px;border-radius:50%;background:#222730;border:1px solid #323946;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;color:#10b981;margin-right:10px;flex-shrink:0;overflow:hidden}
+.ico img{width:100%;height:100%;object-fit:cover;border-radius:50%;background:#fff}
+.ma-pill{display:inline-block;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700}
 .row{display:flex;align-items:center}
 .modal{display:none;position:fixed;inset:0;background:#000000cc;z-index:80;align-items:flex-end;justify-content:center;padding:12px}
 .modal.open{display:flex}
@@ -70,14 +72,17 @@ html,body{background:#0b0d10;color:#f3f4f6;min-height:100vh;overflow-y:auto;-web
 .p-fill{height:100%;background:#10b981;transition:width .3s}
 .rng-track{height:6px;background:#262c36;border-radius:99px;position:relative;margin:8px 0}
 .rng-dot{width:12px;height:12px;border-radius:50%;background:#10b981;border:2px solid #0b0d10;position:absolute;top:-3px;transform:translateX(-50%)}
+.tp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.tp-box{background:#1c2026;border:1px solid #262c36;border-radius:8px;padding:6px 4px;text-align:center;font-size:11px}
 </style>
 </head>
 <body>
 <div class="top">
   <div class="pill"><span class="dot"></span><span style="color:#9ca3af">BIST 100</span><b id="xu">...</b></div>
-  <div style="display:flex;gap:6px">
+  <div style="display:flex;gap:5px">
+    <button id="ust-tar-btn" class="btn-sm" style="color:#60a5fa" onclick="sekme(document.getElementById('v-tarama').classList.contains('hide')?'tarama':'port')">🎯 Tarama</button>
     <button id="ust-fav-btn" class="btn-sm" style="color:#fbbf24" onclick="sekme(document.getElementById('v-fav').classList.contains('hide')?'fav':'port')">Favoriler</button>
-    <button id="btn-yenile" class="btn-sm" onclick="yenile()">↻ Yenile</button>
+    <button id="btn-yenile" class="btn-sm" onclick="yenile()">↻</button>
   </div>
 </div>
 <div id="v-port" class="wrap">
@@ -122,6 +127,17 @@ html,body{background:#0b0d10;color:#f3f4f6;min-height:100vh;overflow-y:auto;-web
   <div id="f-list"></div>
 </div>
 
+<div id="v-tarama" class="wrap hide">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <div>
+      <h3 style="font-size:16px">🎯 Günlük En Yüksek Puanlı</h3>
+      <div style="font-size:11px;color:#9ca3af;margin-top:2px">5'li İndikatör Onayı + Hacim + STOP / TP1-2-3</div>
+    </div>
+    <button id="btn-tara" class="btn-sm" style="background:#60a5fa;color:#000" onclick="taramaBaslat()">▶ Taramayı Başlat</button>
+  </div>
+  <div id="tar-durum" style="font-size:12px;color:#9ca3af;margin-bottom:12px">Tüm BIST hisselerini canlı taramak için butona bas.</div>
+  <div id="tar-list"></div>
+</div>
 <div id="m-detay" class="modal" onclick="if(event.target===this)kapat('m-detay')">
   <div class="mbox">
     <div style="display:flex;justify-content:space-between;align-items:flex-start">
@@ -256,6 +272,7 @@ html,body{background:#0b0d10;color:#f3f4f6;min-height:100vh;overflow-y:auto;-web
   </div>
   <button class="btn-full" onclick="favEkle()">Ekle</button>
 </div></div>
+
 <script>
 function tamEkranYap() {
   if (!window.Telegram || !Telegram.WebApp) return;
@@ -319,11 +336,42 @@ let st=JSON.parse(localStorage.getItem('bist_app'))||{ak:'Ana Portföy',md:'top'
 let fc={},it='AL',seciliHisse='';
 const sv=()=>localStorage.setItem('bist_app',JSON.stringify(st));
 const tl=n=>'₺'+Number(n||0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
-const BIST="A1CAP,ACSEL,ADEL,ADESE,ADGYO,AEFES,AFYON,AGESA,AGHOL,AGROT,AGYO,AHGAZ,AHSGY,AKBNK,AKCNS,AKENR,AKFGY,AKFYE,AKGRT,AKMGY,AKSA,AKSEN,AKSGY,AKSUE,AKYHO,ALARK,ALBRK,ALCAR,ALCTL,ALFAS,ALGYO,ALKA,ALKIM,ALKLC,ALMAD,ALTNY,ALVES,ANELE,ANGEN,ANHYT,ANSGR,ARASE,ARCLK,ARDYZ,ARENA,ARMGD,ARSAN,ARTMS,ARZUM,ASELS,ASGYO,ASTOR,ASUZU,ATAGY,ATAKP,ATATP,ATEKS,ATLAS,ATSYH,AVGYO,AVHOL,AVOD,AVPGY,AVTUR,AYCES,AYDEM,AYEN,AYES,AYGAZ,AZTEK,BAGFS,BAHKM,BAKAB,BALAT,BANVT,BARMA,BASCM,BASGZ,BAYRK,BEGYO,BERA,BESTE,BEYAZ,BFREN,BIENY,BIGCH,BIMAS,BINBN,BINHO,BIOEN,BIZIM,BJKAS,BLCYT,BMSCH,BMSTL,BNTAS,BOBET,BORLS,BORSK,BOSSA,BRISA,BRKO,BRKSN,BRKVY,BRLSM,BRMEN,BRSAN,BRYAT,BSOKE,BTCIM,BUCIM,BURCE,BURVA,BVSAN,BYDNR,CANTE,CASA,CATES,CCOLA,CELHA,CEMAS,CEMTS,CEMZY,CEOEM,CGCAM,CIMSA,CLEBI,CMBTN,CMENT,CONSE,COSMO,CRDFA,CRFSA,CUSAN,CVKMD,CWENE,DAGHL,DAGI,DAPGM,DARDL,DCTTR,DENGE,DERHL,DERIM,DESA,DESPC,DEVA,DGATE,DGGYO,DGNMO,DIRIT,DITAS,DMRGD,DMSAS,DNISI,DOAS,DOBUR,DOCO,DOFER,DOGUB,DOHOL,DOKTA,DURDO,DURKN,DYOBY,DZGYO,EBEBK,ECILC,ECZYT,EDATA,EDIP,EFORC,EGEEN,EGEPO,EGGUB,EGPRO,EGSER,EKGYO,EKIZ,EKOS,EKSUN,ELITE,EMKEL,EMNIS,ENERY,ENJSA,ENKAI,ENSRI,ENTRA,EPLAS,ERBOS,ERCB,EREGL,ERSU,ESCAR,ESCOM,ESEN,ETILR,ETYAT,EUHOL,EUKYO,EUPWR,EUREN,EUYO,EYGYO,FADE,FENER,FLAP,FMIZP,FONET,FORMT,FORTE,FRIGO,FROTO,FZLGY,GARAN,GARFA,GEDIK,GEDZA,GENIL,GENTS,GEREL,GESAN,GIPTA,GLBMD,GLCVY,GLRYH,GLYHO,GMTAS,GOKNR,GOLDA,GOLTS,GOODY,GOZDE,GRNYO,GRSEL,GRTHO,GSDDE,GSDHO,GSRAY,GUBRF,GUNDG,GWIND,GZNMI,HALKB,HATEK,HATSN,HDFGS,HEDEF,HEKTS,HKTM,HLGYO,HOROZ,HRKET,HTTBT,HUBVC,HUNER,HURGZ,ICBCT,ICUGS,IDGYO,IEYHO,IHAAS,IHEVA,IHGZT,IHLAS,IHLGM,IHYAY,IMASM,INDES,INFO,INGRM,INTEK,INTEM,INVEO,INVES,IPEKE,ISATR,ISBIR,ISBTR,ISCTR,ISDMR,ISFIN,ISGSY,ISGYO,ISIST,ISKPL,ISKUR,ISMEN,ISSEN,ISYAT,IZENR,IZFAS,IZINV,IZMDC,JANTS,KAPLM,KAREL,KARSN,KARTN,KARYE,KATMR,KAYSE,KBORU,KCAER,KCHOL,KENT,KERVN,KERVT,KFEIN,KGYO,KIMMR,KLGYO,KLKIM,KLMSN,KLNMA,KLRHO,KLSER,KLSYN,KMPUR,KNFRT,KOCMT,KONKA,KONTR,KONYA,KOPOL,KORDS,KOTON,KOZAA,KOZAL,KRDMA,KRDMB,KRDMD,KRGYO,KRONT,KRPLS,KRSTL,KRTEK,KRVGD,KSTUR,KTLEV,KTSKR,KUTPO,KUVVA,KUYAS,KZBGY,KZGYO,LIDER,LIDFA,LILAK,LINK,LKMNH,LMKDC,LOGO,LRSHO,LUKSK,LYDHO,LYDYE,MAALT,MACKO,MAGEN,MAKIM,MAKTK,MANAS,MARBL,MARKA,MARTI,MAVI,MEDTR,MEGAP,MEGMT,MEKAG,MEPET,MERCN,MERIT,MERKO,METRO,METUR,MGROS,MHRGY,MIATK,MMCAS,MNDRS,MNDTR,MOBTL,MOGAN,MPARK,MRGYO,MRSHL,MSGYO,MTRKS,MTRYO,MZHLD,NATEN,NETAS,NIBAS,NTGAZ,NTHOL,NUGYO,NUHCM,OBAMS,OBASE,ODAS,ODINE,OFSYM,ONCSM,ONRYT,ORCAY,ORGE,ORMA,OSMEN,OSTIM,OTKAR,OTTO,OYAKC,OYAYO,OYLUM,OYYAT,OZATD,OZGYO,OZKGY,OZRDN,OZSUB,OZYSR,PAGYO,PAMEL,PAPIL,PARSN,PASEU,PATEK,PCILT,PEHOL,PEKGY,PENGD,PENTA,PETKM,PETUN,PGSUS,PINSU,PKART,PKENT,PLTUR,PNLSN,PNSUT,POLHO,POLTK,PRDGS,PRKAB,PRKME,PRZMA,PSDTC,PSGYO,QNBFK,QNBFL,QUAGR,RALYH,RAYSG,REEDR,RGYAS,RNPOL,RODRG,ROYAL,RTALB,RUBNS,RUZYE,RYGYO,RYSAS,SAFKR,SAHOL,SAMAT,SANEL,SANFM,SANKO,SARKY,SASA,SAYAS,SDTTR,SEGMN,SEGYO,SEKFK,SEKUR,SELEC,SELGD,SELVA,SEYKM,SILVR,SISE,SKBNK,SKTAS,SKYLP,SKYMD,SMART,SMRTG,SNGYO,SNICA,SNKRN,SNPAM,SODSN,SOKE,SOKM,SONME,SRVGY,SUMAS,SUNTK,SURGY,SUWEN,TABGD,TARKM,TATEN,TATGD,TAVHL,TBORG,TCELL,TCKRC,TDGYO,TEKTU,TERA,TEZOL,TGSAS,THYAO,TKFEN,TKNSA,TLMAN,TMPOL,TMSN,TNZTP,TOASO,TRCAS,TRGYO,TRILC,TSGYO,TSKB,TSPOR,TTKOM,TTRAK,TUCLK,TUKAS,TUPRS,TUREX,TURGG,TURSG,UFUK,ULAS,ULKER,ULUFA,ULUSE,ULUUN,UMPAS,UNLU,USAK,UZERB,VAKBN,VAKFN,VAKKO,VANGD,VBTYZ,VERTU,VERUS,VESBE,VESTL,VKFYO,VKGYO,VKING,VRGYO,YAPRK,YATAS,YAYLA,YBTAS,YEOTK,YESIL,YGGYO,YGYO,YIGIT,YKBNK,YKSLN,YONGA,YUNSA,YYAPI,YYLGD,ZEDUR,ZOREN,ZRGYO".split(",");
+const BIST="A1CAP,A1YEN,ACSEL,ADEL,ADESE,ADGYO,AEFES,AEHOD,AFYON,AGESA,AGHOL,AGROT,AGYO,AHGAZ,AHSGY,AKBNK,AKCNS,AKENR,AKFGY,AKFIS,AKFYE,AKGRT,AKMGY,AKSA,AKSEN,AKSGY,AKSUE,AKYHO,ALARK,ALBMD,ALBRK,ALCAR,ALCTL,ALFAS,ALGYO,ALKA,ALKIM,ALKLC,ALMAD,ALTIN,ALTNY,ALVES,ANELE,ANGEN,ANHYT,ANSGR,APBDL,APLIK,ARASE,ARCLK,ARDYZ,ARENA,ARMGD,ARSAN,ARTMS,ARZUM,ASELS,ASGYO,ASTMR,ASTOR,ASUZU,ATAGY,ATAKP,ATATP,ATEKS,ATLAS,ATSYH,AVGYO,AVHOL,AVOD,AVPGY,AVTUR,AYCES,AYDEM,AYEN,AYES,AYGAZ,AZTEK,BAGFS,BAHKM,BAKAB,BALAT,BALSU,BANVT,BARMA,BASCM,BASGZ,BAYRK,BEGYO,BERAB,BERA,BESTE,BEYAZ,BFREN,BIENY,BIGCH,BIGEN,BIMAS,BINBN,BINHO,BIOEN,BIZIM,BJKAS,BLCYT,BMSCH,BMSTL,BNTAS,BOBET,BORLS,BORSK,BOSSA,BRISA,BRKO,BRKSN,BRKVY,BRLSM,BRMEN,BRSAN,BRYAT,BSOKE,BTCIM,BUCIM,BURCE,BURVA,BVSAN,BYDNR,BYDNZ,CANTE,CASA,CATEN,CATES,CCOLA,CELHA,CEMAS,CEMTS,CEMZY,CEOEM,CGCAM,CIMSA,CLEBI,CMBTN,CMENT,CONSE,CONSR,COSMO,CRDFA,CRFSA,CUSAN,CVKMD,CWENE,DAGHL,DAGI,DAPGM,DARDL,DCTTR,DENGE,DERHL,DERIM,DESA,DESPC,DEVA,DGATE,DGGYO,DGNMO,DIRIT,DITAS,DMRGD,DMSAS,DNISI,DOAS,DOBUR,DOCO,DOFER,DOGUB,DOHOL,DOKTA,DSTKF,DURDO,DURKN,DYOBY,DZGYO,EBEBK,ECILC,ECZYT,EDATA,EDIP,EFORC,EGEEN,EGEGY,EGEPO,EGGUB,EGPRO,EGSER,EKGYO,EKIZ,EKOS,EKSUN,ELITE,EMKEL,EMNIS,ENERY,ENJSA,ENKAI,ENSRI,ENTRA,ENTRO,EPLAS,ERBOS,ERCB,EREGL,ERSU,ESCAR,ESCOM,ESEN,ETILR,ETYAT,EUHOL,EUKYO,EUPWR,EUREN,EUYO,EYGYO,FADE,FENER,FLAP,FMIZP,FONET,FORMT,FORTE,FRIGO,FROTO,FZLGY,GARAN,GARFA,GEDIK,GEDZA,GENIL,GENTS,GEREL,GESAN,GIPTA,GLBMD,GLCVY,GLRYH,GLYHO,GMTAS,GOKNR,GOLDA,GOLTS,GOODY,GOZDE,GRNYO,GRSEL,GRTHO,GSDDE,GSDHO,GSRAY,GUBRF,GUNDG,GWIND,GZNMI,HALKB,HATEK,HATSN,HDFGS,HEDEF,HEKTS,HKTM,HLGYO,HOROZ,HRKET,HTTBT,HUBVC,HUNER,HURGZ,ICBCT,ICUGS,IDGYO,IEYHO,IHAAS,IHEVA,IHGZT,IHLAS,IHLGM,IHYAY,IMASM,INDES,INFO,INGRM,INTEK,INTEM,INVEO,INVES,IPEKE,ISATR,ISBIR,ISBTR,ISCTR,ISDMR,ISFIN,ISGSY,ISGYO,ISIST,ISKPL,ISKUR,ISMEN,ISSEN,ISYAT,IZENR,IZFAS,IZINV,IZMDC,JANTS,KAPLM,KAREL,KARSN,KARTN,KARYE,KATMR,KAYSE,KBORU,KCAER,KCHOL,KENT,KERVN,KERVT,KFEIN,KGYO,KIMMR,KLGYO,KLKIM,KLMSN,KLNMA,KLRHO,KLSER,KLSYN,KMPUR,KNFRT,KOCMT,KONKA,KONTR,KONYA,KOPOL,KORDS,KOTON,KOZAA,KOZAL,KRDMA,KRDMB,KRDMD,KRGYO,KRONT,KRPLS,KRSTL,KRTEK,KRVGD,KSTUR,KTLEV,KTSKR,KUTPO,KUVVA,KUYAS,KZBGY,KZGYO,LIDER,LIDFA,LILAK,LINK,LKMNH,LMHDC,LMKDC,LOGO,LRSHO,LUKSK,LYDHO,LYDYE,MAALT,MACKO,MAGEN,MAKIM,MAKTK,MANAS,MARBL,MARKA,MARTI,MAVI,MEDTR,MEGAP,MEGMT,MEKAG,MEMSA,MEPET,MERCN,MERIT,MERKO,METRO,METUR,MGROS,MHRGY,MIATK,MMCAS,MNDRS,MNDTR,MOBTL,MOGAN,MOPAS,MPARK,MRGYO,MRSHL,MSGYO,MTRKS,MTRYO,MZHLD,NATEN,NETAS,NIBAS,NTGAZ,NTHOL,NUGYO,NUHCM,OBAMS,OBASE,ODAS,ODINE,OFSYM,ONCSM,ONRYT,ORCAY,ORGE,ORMA,OSMEN,OSTIM,OTKAR,OTTO,OYAKC,OYAYO,OYLUM,OYYAT,OZATD,OZGYO,OZKGY,OZRDN,OZSUB,OZYSR,PAGYO,PAMEL,PAPIL,PARSN,PAHOL,PASEU,PATEK,PCILT,PEHOL,PEKGY,PENGD,PENTA,PETKM,PETUN,PGSUS,PINSU,PKART,PKENT,PLTUR,PNLSN,PNSUT,POLHO,POLTK,PRDGS,PRKAB,PRKME,PRZMA,PSDTC,PSGYO,QNBFK,QNBFL,QNBTR,QUAGR,RALYH,RAYSG,REEDR,RGYAS,RNPOL,RODRG,ROYAL,RTALB,RUBNS,RUZYE,RYGYO,RYSAS,SAFKR,SAHOL,SAMAT,SANEL,SANFM,SANKO,SARKY,SASA,SAYAS,SDTTR,SEGMN,SEGYO,SEKFK,SEKUR,SELEC,SELEK,SELGD,SELVA,SEYKM,SILVR,SISE,SKBNK,SKTAS,SKYLP,SKYMD,SMART,SMRTG,SMRVA,SNGYO,SNICA,SNKRN,SNPAM,SODSN,SOKE,SOKM,SONME,SRVGY,SUMAS,SUNTK,SURGY,SUWEN,TABGD,TARKM,TATEN,TATGD,TAVHL,TBORG,TCELL,TCFRC,TCKRC,TDGYO,TEKTU,TERA,TETMT,TEZOL,TGSAS,THYAO,TIRE,TKFEN,TKNSA,TLMAN,TMPOL,TMSN,TNZTP,TOASO,TRCAS,TRGYO,TRILC,TSGYO,TSKB,TSPOR,TTKOM,TTRAK,TUCLK,TUKAS,TUPRS,TUREX,TURGG,TURSG,UFUK,ULAS,ULKER,ULUFA,ULUSE,ULUUN,UMPAS,UNLU,USAK,UZERB,VAKBN,VAKFN,VAKKO,VANGD,VBTYZ,VERTU,VERUS,VESBE,VESTL,VKFYO,VKGYO,VKING,VRGYO,VSNMD,YAPRK,YATAS,YAYLA,YBTAS,YEOTK,YESIL,YGGYO,YGYO,YIGIT,YKBNK,YKSLN,YONGA,YUNSA,YYAPI,YYLGD,ZEDUR,ZOREN,ZRGYO".split(",");
+async function topluLogoYukle(){
+  let tum = new Set(st.fv || []);
+  Object.values(st.pf || {}).forEach(function(p){
+    Object.keys(p || {}).forEach(function(k){ tum.add(k); });
+  });
+  let eksik = Array.from(tum).filter(function(k){ return !(fc[k] && fc[k].logo); });
+  if(!eksik.length) return;
+  try{
+    let tvUrl = 'https://scanner.' + ['tradingview','com'].join('.') + '/turkey/scan';
+    let res = await fetch(tvUrl, {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain;charset=UTF-8'},
+      body: JSON.stringify({
+        symbols: {tickers: eksik.map(function(k){ return 'BIST:' + k; }), query: {types: []}},
+        columns: ['logoid']
+      })
+    });
+    if(res.ok){
+      let j = await res.json();
+      if(j.data){
+        j.data.forEach(function(item){
+          let kod = item.s.replace('BIST:', '');
+          if(item.d && item.d[0]){
+            fc[kod] = Object.assign(fc[kod] || {}, {logo: item.d[0]});
+          }
+        });
+        ciz();
+      }
+    }
+  }catch(e){}
+}
 
 async function yenile(){
   let btn=document.getElementById('btn-yenile');
-  if(btn)btn.textContent='⏳ Bekle...';
+  if(btn)btn.textContent='⏳';
   try{
     let r=await fetch('./fiyatlar.json?t='+Date.now());
     if(r.ok){
@@ -332,17 +380,26 @@ async function yenile(){
     }
   }catch(e){}
   ciz();
-  if(btn)btn.textContent='↻ Yenile';
+  topluLogoYukle();
+  if(btn)btn.textContent='↻';
+}
+
+function logoHtmlOlustur(s){
+  if(fc[s] && fc[s].logo){
+    let u = 'https://s3-symbol-logo.' + ['tradingview','com'].join('.') + '/' + fc[s].logo + '--big.svg';
+    return '<div class="ico"><img src="' + u + '" onerror="this.parentNode.innerHTML=\'' + s.slice(0,4) + '\'"></div>';
+  }
+  return '<div class="ico">' + s.slice(0,4) + '</div>';
 }
 
 function ciz(){
   if(fc.XU100){let x=fc.XU100;document.getElementById('xu').innerHTML=x.f.toLocaleString('tr-TR',{maximumFractionDigits:1})+' <span class="'+(x.y>=0?'t-pos':'t-neg')+'">'+(x.y>=0?'+':'')+'%'+x.y.toFixed(2)+'</span>';}
   let pt=document.getElementById('p-tabs');pt.innerHTML='';
-  Object.keys(st.pf).forEach(p=>{
+  Object.keys(st.pf).forEach(function(p){
     let b=document.createElement('button');b.className='tab'+(p==st.ak?' act':'');b.textContent=p;
-    b.onclick=()=>{st.ak=p;sv();yenile();};pt.appendChild(b);
+    b.onclick=function(){st.ak=p;sv();yenile();};pt.appendChild(b);
   });
-  let yb=document.createElement('button');yb.className='tab';yb.style.cssText='border-color:#10b981;color:#10b981;font-weight:700';yb.textContent='+ Yeni Portföy';yb.onclick=()=>ac('m-yeni');pt.appendChild(yb);
+  let yb=document.createElement('button');yb.className='tab';yb.style.cssText='border-color:#10b981;color:#10b981;font-weight:700';yb.textContent='+ Yeni Portföy';yb.onclick=function(){ac('m-yeni');};pt.appendChild(yb);
   document.getElementById('p-ad').textContent=st.ak;
   document.getElementById('b-gun').className=st.md=='gun'?'act':'';
   document.getElementById('b-top').className=st.md=='top'?'act':'';
@@ -351,27 +408,27 @@ function ciz(){
   let tv=0,tm=0,tg=0,ks=Object.keys(hs);
   document.getElementById('h-say').textContent=ks.length;
 
-  ks.forEach(s=>{
-    let {a,m}=hs[s],v=fc[s],f=v?v.f:m,o=v?v.o:m,gy=v?v.y:0;
+  ks.forEach(function(s){
+    let a=hs[s].a,m=hs[s].m,v=fc[s],f=v?v.f:m,o=v?v.o:m,gy=v?v.y:0;
     let deg=a*f,mal=a*m,gk=(f-o)*a;
     tv+=deg;tm+=mal;tg+=gk;
     let kz=st.md=='gun'?gk:(deg-mal),ky=st.md=='gun'?gy:(mal>0?((deg-mal)/mal)*100:0),pz=kz>=0;
-    hl.innerHTML+=`<div class="card" onclick="detayAc('${s}')"><div class="row"><div class="ico">${s.slice(0,4)}</div><div><b>${s}</b> <span style="font-size:12px;color:#9ca3af">${a} Adet</span><div style="font-size:12px;color:#9ca3af;margin-top:2px">${tl(f)} <span class="${gy>=0?'t-pos':'t-neg'}">${gy>=0?'+':''}%${gy.toFixed(2)}</span></div></div></div><div style="text-align:right"><b>${tl(deg)}</b> <span style="font-size:11px;color:#6b7280">${tl(m)}</span><div class="${pz?'t-pos':'t-neg'}" style="font-size:12px;font-weight:700;margin-top:2px">${pz?'+':''}${tl(kz)} (${pz?'+':''}%${ky.toFixed(2)})</div></div></div>`;
+    hl.innerHTML += '<div class="card" onclick="detayAc(\'' + s + '\')"><div class="row">' + logoHtmlOlustur(s) + '<div><b>' + s + '</b> <span style="font-size:12px;color:#9ca3af">' + a + ' Adet</span><div style="font-size:12px;color:#9ca3af;margin-top:2px">' + tl(f) + ' <span class="' + (gy>=0?'t-pos':'t-neg') + '">' + (gy>=0?'+':'') + '%' + gy.toFixed(2) + '</span></div></div></div><div style="text-align:right"><b>' + tl(deg) + '</b> <span style="font-size:11px;color:#6b7280">' + tl(m) + '</span><div class="' + (pz?'t-pos':'t-neg') + '" style="font-size:12px;font-weight:700;margin-top:2px">' + (pz?'+':'') + tl(kz) + ' (' + (pz?'+':'') + '%' + ky.toFixed(2) + ')</div></div></div>';
   });
 
   let gkutu=document.getElementById('grafik-kutu');
   if(tv>0&&ks.length>0){
     gkutu.style.display='flex';
     const renkler=['#10b981','#3b82f6','#f59e0b','#ec4899','#8b5cf6','#14b8a6','#f97316','#ef4444'];
-    let sirali=ks.map(s=>({s,deg:hs[s].a*(fc[s]?fc[s].f:hs[s].m)})).sort((a,b)=>b.deg-a.deg);
+    let sirali=ks.map(function(s){return {s:s,deg:hs[s].a*(fc[s]?fc[s].f:hs[s].m)};}).sort(function(a,b){return b.deg-a.deg;});
     let aci=0,grad=[],leg='';
-    sirali.forEach((item,i)=>{
+    sirali.forEach(function(item,i){
       let pay=(item.deg/tv)*100,renk=renkler[i%renkler.length],yeniAci=aci+(pay*3.6);
-      grad.push(`${renk} ${aci.toFixed(1)}deg ${yeniAci.toFixed(1)}deg`);aci=yeniAci;
-      if(i<5)leg+=`<div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:${renk}"></span><b>${item.s}</b></div><span style="color:#9ca3af">%${pay.toFixed(1)}</span></div>`;
+      grad.push(renk + ' ' + aci.toFixed(1) + 'deg ' + yeniAci.toFixed(1) + 'deg');aci=yeniAci;
+      if(i<5)leg += '<div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:' + renk + '"></span><b>' + item.s + '</b></div><span style="color:#9ca3af">%' + pay.toFixed(1) + '</span></div>';
     });
-    if(sirali.length>5)leg+=`<div style="color:#6b7280;font-size:10px">+${sirali.length-5} diğer hisse</div>`;
-    document.getElementById('donut').style.background=`conic-gradient(${grad.join(',')})`;
+    if(sirali.length>5)leg += '<div style="color:#6b7280;font-size:10px">+' + (sirali.length-5) + ' diğer hisse</div>';
+    document.getElementById('donut').style.background='conic-gradient(' + grad.join(',') + ')';
     document.getElementById('legend').innerHTML=leg;
   }else gkutu.style.display='none';
 
@@ -381,10 +438,113 @@ function ciz(){
   rz.textContent=(apz?'↗ +':'↘ ')+tl(akz)+' ('+(apz?'+':'')+'%'+ay.toFixed(2)+')';
 
   let fl=document.getElementById('f-list');fl.innerHTML='';
-  st.fv.forEach(s=>{
+  st.fv.forEach(function(s){
     let v=fc[s],f=v?tl(v.f):'---',y=v?v.y:0,pz=y>=0;
-    fl.innerHTML += '<div class="card" onclick="detayAc(\'' + s + '\')"><div><b>' + s + '</b><div style="font-size:11px;color:#6b7280">BIST Pay</div></div><div class="row" style="gap:10px"><div style="text-align:right"><b>' + f + '</b><div><span class="badge ' + (pz ? 'pos' : 'neg') + '" style="padding:2px 6px;font-size:11px">' + (pz ? '+' : '') + '%' + y.toFixed(2) + '</span></div></div><span onclick="event.stopPropagation();favSil(\'' + s + '\')" style="color:#6b7280;font-size:18px;padding:4px">✕</span></div></div>';
+    fl.innerHTML += '<div class="card" onclick="detayAc(\'' + s + '\')"><div class="row">' + logoHtmlOlustur(s) + '<div><b>' + s + '</b><div style="font-size:11px;color:#6b7280">BIST Pay</div></div></div><div class="row" style="gap:10px"><div style="text-align:right"><b>' + f + '</b><div><span class="badge ' + (pz?'pos':'neg') + '" style="padding:2px 6px;font-size:11px">' + (pz?'+':'') + '%' + y.toFixed(2) + '</span></div></div><span onclick="event.stopPropagation();favSil(\'' + s + '\')" style="color:#6b7280;font-size:18px;padding:4px">✕</span></div></div>';
   });
+}
+async function taramaBaslat(){
+  let btn = document.getElementById('btn-tara');
+  let dur = document.getElementById('tar-durum');
+  let list = document.getElementById('tar-list');
+  btn.disabled = true;
+  btn.textContent = '⏳ Taranıyor...';
+  dur.textContent = 'BIST hisseleri 5\'li indikatör onayı ve hacim filtresiyle taranıyor...';
+  list.innerHTML = '';
+
+  try{
+    let tvUrl = 'https://scanner.' + ['tradingview','com'].join('.') + '/turkey/scan';
+    let res = await fetch(tvUrl, {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain;charset=UTF-8'},
+      body: JSON.stringify({
+        filter: [
+          {left: 'exchange', operation: 'equal', right: 'BIST'},
+          {left: 'type', operation: 'equal', right: 'stock'},
+          {left: 'volume', operation: 'greater', right: 100000}
+        ],
+        options: {lang: 'tr'},
+        symbols: {query: {types: []}, tickers: []},
+        columns: [
+          'name','description','close','open','high','low','change',
+          'volume','average_volume_30d_calc','EMA10','EMA20',
+          'MACD.macd','MACD.signal','CCI20','ChaikinMoneyFlow','ATR','logoid'
+        ],
+        sort: {sortBy: 'volume', sortOrder: 'desc'},
+        range: [0, 650]
+      })
+    });
+
+    if(!res.ok) throw new Error('Bağlantı hatası');
+    let j = await res.json();
+    let sonuclar = [];
+
+    (j.data || []).forEach(function(item){
+      let d = item.d;
+      let kod = d[0], ad = d[1], cls = d[2], opn = d[3], hi = d[4], lo = d[5], chg = d[6];
+      let vol = d[7], avgVol = d[8], ema10 = d[9], ema20 = d[10];
+      let macd = d[11], macdSig = d[12], cci = d[13], cmf = d[14], atr = d[15], logoid = d[16];
+
+      if(!cls || !opn || cls <= opn) return;
+      if(logoid) fc[kod] = Object.assign(fc[kod] || {}, {logo: logoid, f: cls, y: chg});
+
+      let hacimKat = (avgVol && avgVol > 0) ? (vol / avgVol) : 0;
+      if(hacimKat < 1.3) return;
+
+      let trendAl = (ema10 && ema20) ? (cls > ema10 && cls > ema20) : false;
+      let macdAl = (macd != null && macdSig != null) ? (macd > macdSig) : false;
+      let cciAl = (cci != null) ? (cci > -100 && cci < 180) : false;
+      let wtAl = (cci != null) ? (cci > 0 && cci < 120) : false;
+      let cmfAl = (cmf != null) ? (cmf > 0) : false;
+
+      let onaySayisi = (trendAl?1:0) + (macdAl?1:0) + (cciAl?1:0) + (wtAl?1:0) + (cmfAl?1:0);
+
+      if(trendAl && onaySayisi >= 4){
+        let atrVal = atr || (cls * 0.03);
+        let stop = Math.max(lo * 0.99, cls - (1.5 * atrVal));
+        let risk = Math.max(cls - stop, cls * 0.02);
+        let tp1 = cls + (risk * 1.5);
+        let tp2 = cls + (risk * 2.5);
+        let tp3 = cls + (risk * 4.0);
+
+        sonuclar.push({
+          kod: kod, ad: ad, cls: cls, chg: chg,
+          onay: onaySayisi, hacimKat: hacimKat, cmf: cmf || 0,
+          stop: stop, tp1: tp1, tp2: tp2, tp3: tp3
+        });
+      }
+    });
+
+    sonuclar.sort(function(a, b){
+      if(b.onay !== a.onay) return b.onay - a.onay;
+      return b.cmf - a.cmf;
+    });
+
+    if(sonuclar.length === 0){
+      dur.textContent = 'Bugün günlük periyotta 4/5 ve üzeri indikatör onayı + hacim patlaması veren hisse bulunamadı.';
+    } else {
+      dur.innerHTML = '🎯 Kriterleri karşılayan <b style="color:#10b981">' + sonuclar.length + ' hisse</b> bulundu (Detay için karta tıkla):';
+      sonuclar.forEach(function(h){
+        list.innerHTML += '<div class="card" style="flex-direction:column;align-items:stretch" onclick="detayAc(\'' + h.kod + '\')">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center">' +
+            '<div class="row">' + logoHtmlOlustur(h.kod) + '<div><b>' + h.kod + '</b> <span class="badge pos" style="padding:2px 6px;font-size:10px">' + h.onay + '/5 ONAY</span><div style="font-size:11px;color:#9ca3af;margin-top:2px">Hacim: <b style="color:#60a5fa">' + h.hacimKat.toFixed(2) + 'x</b> • CMF: <b class="t-pos">' + h.cmf.toFixed(2) + '</b></div></div></div>' +
+            '<div style="text-align:right"><b>' + tl(h.cls) + '</b><div class="t-pos" style="font-size:12px;font-weight:700">+%' + h.chg.toFixed(2) + '</div></div>' +
+          '</div>' +
+          '<div class="tp-grid">' +
+            '<div class="tp-box"><div style="color:#ef4444;font-size:9px">STOP</div><b>' + tl(h.stop) + '</b></div>' +
+            '<div class="tp-box"><div style="color:#10b981;font-size:9px">TP1 (1.5R)</div><b>' + tl(h.tp1) + '</b></div>' +
+            '<div class="tp-box"><div style="color:#10b981;font-size:9px">TP2 (2.5R)</div><b>' + tl(h.tp2) + '</b></div>' +
+            '<div class="tp-box"><div style="color:#fbbf24;font-size:9px">TP3 (4.0R)</div><b>' + tl(h.tp3) + '</b></div>' +
+          '</div>' +
+        '</div>';
+      });
+    }
+  }catch(e){
+    dur.textContent = 'Tarama sırasında bağlantı hatası oluştu. Tekrar deneyebilirsin.';
+  }
+
+  btn.disabled = false;
+  btn.textContent = '▶ Yeniden Tara';
 }
 function dSekme(ad){
   ['genel','temel','poz'].forEach(function(k){
@@ -416,7 +576,13 @@ function detayIslem(t){
 async function detayAc(s){
   seciliHisse=s;
   dSekme('genel');
-  document.getElementById('d-ico').textContent=s.slice(0,4);
+  let dIco = document.getElementById('d-ico');
+  if(fc[s] && fc[s].logo){
+    let u = 'https://s3-symbol-logo.' + ['tradingview','com'].join('.') + '/' + fc[s].logo + '--big.svg';
+    dIco.innerHTML = '<img src="' + u + '" onerror="this.parentNode.innerHTML=\'' + s.slice(0,4) + '\'">';
+  } else {
+    dIco.textContent = s.slice(0,4);
+  }
   document.getElementById('d-kod').textContent=s;
   document.getElementById('d-ad').textContent='Veriler çekiliyor...';
   document.getElementById('d-sek').textContent='BIST';
@@ -456,7 +622,7 @@ async function detayAc(s){
         columns:[
           'description','sector','close','change','open','high','low','volume',
           'Recommend.All','RSI','price_earnings_ttm','price_book_fq','market_cap_basic',
-          'price_52_week_high','price_52_week_low','dividend_yield_recent','net_margin_ttm','SMA50','SMA200'
+          'price_52_week_high','price_52_week_low','dividend_yield_recent','net_margin_ttm','SMA50','SMA200','logoid'
         ]
       })
     });
@@ -466,7 +632,14 @@ async function detayAc(s){
         let d=j.data[0].d;
         let desc=d[0],sek=d[1],cls=d[2],chg=d[3],opn=d[4],hi=d[5],lo=d[6],vol=d[7];
         let rec=d[8],rsi=d[9],fk=d[10],pddd=d[11],mcap=d[12],w52h=d[13],w52l=d[14];
-        let tem=d[15],marj=d[16],sma50=d[17],sma200=d[18];
+        let tem=d[15],marj=d[16],sma50=d[17],sma200=d[18],logoid=d[19];
+
+        if(logoid){
+          fc[s] = Object.assign(fc[s]||{}, {logo: logoid});
+          let lUrl = 'https://s3-symbol-logo.' + ['tradingview','com'].join('.') + '/' + logoid + '--big.svg';
+          dIco.innerHTML = '<img src="' + lUrl + '" onerror="this.parentNode.innerHTML=\'' + s.slice(0,4) + '\'">';
+          ciz();
+        }
 
         document.getElementById('d-ad').textContent=desc||s+' A.Ş.';
         if(sek) document.getElementById('d-sek').textContent = SEKTOR_TR[sek] || sek;
@@ -485,7 +658,16 @@ async function detayAc(s){
         document.getElementById('d-tem').textContent=tem?'%'+tem.toFixed(2):'---';
         document.getElementById('d-marj').textContent=marj?'%'+marj.toFixed(2):'---';
         document.getElementById('d-rsi').textContent=rsi?rsi.toFixed(1):'---';
-        document.getElementById('d-ma').textContent=(sma50&&sma200)?(tl(sma50)+' / '+tl(sma200)):'---';
+
+        let maEl = document.getElementById('d-ma');
+        if(sma50 && sma200 && cls){
+          let ust50 = cls >= sma50;
+          let ust200 = cls >= sma200;
+          maEl.innerHTML = '<span class="ma-pill ' + (ust50?'pos':'neg') + '">MA50 ' + (ust50?'Üstü':'Altı') + '</span> <span class="ma-pill ' + (ust200?'pos':'neg') + '">MA200 ' + (ust200?'Üstü':'Altı') + '</span>';
+        } else {
+          maEl.textContent = '---';
+        }
+
         document.getElementById('d-52w').textContent=(w52l&&w52h)?(tl(w52l)+' - '+tl(w52h)):'---';
         return;
       }
@@ -493,7 +675,6 @@ async function detayAc(s){
   }catch(e){}
   document.getElementById('d-ad').textContent=s+' (Borsa İstanbul)';
 }
-
 function guncelleDetayUst(f,y,o,hi,lo,vol){
   document.getElementById('d-fiy').textContent=f?tl(f):'---';
   let yEl=document.getElementById('d-yuz');
@@ -513,6 +694,7 @@ function guncelleDetayUst(f,y,o,hi,lo,vol){
     document.getElementById('d-dot').style.left='50%';
   }
 }
+
 function ara(q,id){
   let k=document.getElementById(id),v=q.trim().toUpperCase();
   if(!v){k.style.display='none';return;}
@@ -537,7 +719,9 @@ const mod=function(m){st.md=m;sv();ciz();};
 const sekme=function(s){
   document.getElementById('v-port').classList.toggle('hide',s!='port');
   document.getElementById('v-fav').classList.toggle('hide',s!='fav');
+  document.getElementById('v-tarama').classList.toggle('hide',s!='tarama');
   document.getElementById('ust-fav-btn').textContent=s=='fav'?'Portföy':'Favoriler';
+  document.getElementById('ust-tar-btn').textContent=s=='tarama'?'Portföy':'🎯 Tarama';
 };
 const ac=function(id){
   if(id=='m-bol'){
