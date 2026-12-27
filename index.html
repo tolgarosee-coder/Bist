@@ -1109,18 +1109,19 @@ async function dipBilancoTarama(){
       if(!cls || !w52h || w52h <= 0) return;
       if(logoid) fc[kod] = Object.assign(fc[kod] || {}, {logo: logoid, f: cls, y: chg});
 
-      let zirveDusus = ((cls - w52h) / w52h) * 100;
-      let k1 = zirveDusus <= -30 && zirveDusus >= -80;
-      let k2 = favokBuyume != null && favokBuyume >= 25;
-      let k3 = ciroBuyume != null && ciroBuyume >= 15;
-      let k4 = brutMarj != null && brutMarj >= 18;
-      let k5 = pddd != null && pddd > 0 && pddd <= 2.2;
-      let k6 = ema50 != null && cls >= ema50 * 0.88 && cls <= ema50 * 1.15;
+            let zirveDusus = ((cls - w52h) / w52h) * 100;
+      let k1 = zirveDusus <= -20; // Zirveden en az %20 geri çekilmiş (Dip bölge)
+      let k2 = favokBuyume != null && favokBuyume >= 10; // Çeyreklik FAVÖK artışı
+      let k3 = ciroBuyume != null && ciroBuyume >= 10; // Çeyreklik Ciro büyümesi
+      let k4 = brutMarj != null && brutMarj >= 15; // Güçlü brüt marj
+      let k5 = pddd != null && pddd > 0 && pddd <= 2.8; // Makul/ucuz PD/DD çarpanı
+      let k6 = ema50 != null && cls >= ema50 * 0.85; // 50 EMA dönüş bölgesinde
 
       let skor = (k1?1:0) + (k2?1:0) + (k3?1:0) + (k4?1:0) + (k5?1:0) + (k6?1:0);
 
-      if(skor >= 5 && k1 && (k2 || k3)){
-        let kalpPuan = (skor * 100) + Math.min(150, favokBuyume || 0) + Math.abs(zirveDusus);
+      // Zirveden en az %20 düşmüş ve 6 kriterden en az 4'ünü sağlayan güçlü adayları al
+      if(k1 && skor >= 4){
+        let kalpPuan = (skor * 100) + Math.min(120, Math.max(0, favokBuyume || 0)) + Math.abs(zirveDusus);
         let dipEsik = Math.min(lo || cls*0.94, ema50 ? ema50*0.86 : cls*0.88);
         adaylar.push({
           kod, ad, cls, chg, zirveDusus, favokBuyume, ciroBuyume,
@@ -1130,9 +1131,11 @@ async function dipBilancoTarama(){
       }
     });
 
+    // En yüksek puanlı EN İYİ 8 hisseyi getir
     adaylar.sort((a,b) => b.kalpPuan - a.kalpPuan);
-    adaylar = adaylar.slice(0, 10);
+    adaylar = adaylar.slice(0, 8);
     window._dipListe = adaylar;
+
 
     if(!adaylar.length){
       dur.textContent = 'Bugün 5/6 ve 6/6 elit dip dönüş kriterini karşılayan hisse bulunamadı.';
