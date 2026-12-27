@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>BIST Portföy</title>
+<title>Tolgarose Portföy Yönetim</title>
 <script>
   const s = document.createElement('script');
   s.src = 'https://' + ['telegram', 'org'].join('.') + '/js/telegram-web-app.js';
@@ -14,7 +14,7 @@
     if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
     if (tg.setHeaderColor) tg.setHeaderColor('#0b0d10');
     if (tg.setBackgroundColor) tg.setBackgroundColor('#0b0d10');
-    if (tg.requestFullscreen) tg.requestFullscreen();
+    if (tg.requestFullscreen) { try { tg.requestFullscreen(); } catch(e){} }
     const ust = () => {
       const tb = document.querySelector('.top');
       const st = (tg.contentSafeAreaInset?.top || 0) + (tg.safeAreaInset?.top || 0);
@@ -26,42 +26,50 @@
   };
   document.head.appendChild(s);
 </script>
-
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{background:#0b0d10;color:#f3f4f6;min-height:100vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:130px}
 .top{position:sticky;top:0;background:#0b0d10ee;backdrop-filter:blur(8px);border-bottom:1px solid #1f242d;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;z-index:20}
 .pill{background:#161a20;border:1px solid #262c36;padding:6px 10px;border-radius:99px;font-size:11px;display:flex;align-items:center;gap:5px}
 .dot{width:7px;height:7px;border-radius:50%;background:#10b981}
-.btn-sm{background:#1c2026;color:#10b981;border:1px solid #262c36;padding:6px 10px;border-radius:99px;font-size:11px;font-weight:700}
+.btn-sm{background:#1c2026;color:#10b981;border:1px solid #262c36;padding:6px 10px;border-radius:99px;font-size:11px;font-weight:700;cursor:pointer}
 .wrap{padding:14px 16px}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px}
 .tabs::-webkit-scrollbar{display:none}
-.tab{background:#161a20;color:#9ca3af;border:1px solid #262c36;padding:7px 14px;border-radius:99px;font-size:12px;white-space:nowrap}
+.tab{background:#161a20;color:#9ca3af;border:1px solid #262c36;padding:7px 14px;border-radius:99px;font-size:12px;white-space:nowrap;cursor:pointer}
 .tab.act{background:#10b981;color:#000;font-weight:700;border-color:#10b981}
 .bar{display:flex;gap:8px;margin-bottom:16px}
-.search-btn{flex:1;background:#1c2026;border:1px solid #262c36;color:#9ca3af;padding:11px 12px;border-radius:12px;font-size:12px;display:flex;justify-content:space-between;align-items:center;text-align:left}
-.split-btn{background:#1c2026;border:1px solid #262c36;color:#fbbf24;padding:0 12px;border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap}
+.search-btn{flex:1;background:#1c2026;border:1px solid #262c36;color:#9ca3af;padding:11px 12px;border-radius:12px;font-size:12px;display:flex;justify-content:space-between;align-items:center;text-align:left;cursor:pointer}
+.split-btn{background:#1c2026;border:1px solid #262c36;color:#fbbf24;padding:0 12px;border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer}
 .summary{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px}
 .val{font-size:28px;font-weight:800;margin:4px 0}
 .badge{display:inline-block;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700}
 .pos{background:#10b98122;color:#10b981}.neg{background:#ef444422;color:#ef4444}
 .t-pos{color:#10b981}.t-neg{color:#ef4444}
 .toggle{background:#161a20;border:1px solid #262c36;padding:3px;border-radius:10px;display:flex}
-.toggle button{background:none;border:none;color:#9ca3af;padding:6px 10px;font-size:12px;border-radius:8px;font-weight:600}
+.toggle button{background:none;border:none;color:#9ca3af;padding:6px 10px;font-size:12px;border-radius:8px;font-weight:600;cursor:pointer}
 .toggle button.act{background:#262b34;color:#fff}
 .sec-head{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #1f242d;padding-top:14px;margin-bottom:10px}
-.card{background:#14171c;border:1px solid #1f242d;border-radius:16px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.card{background:#14171c;border:1px solid #1f242d;border-radius:16px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
 .ico{width:38px;height:38px;border-radius:50%;background:#222730;border:1px solid #323946;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;color:#10b981;margin-right:10px;flex-shrink:0}
 .row{display:flex;align-items:center}
-.modal{display:none;position:fixed;inset:0;background:#000000cc;z-index:80;align-items:flex-end;justify-content:center;padding:16px}
+.modal{display:none;position:fixed;inset:0;background:#000000cc;z-index:80;align-items:flex-end;justify-content:center;padding:12px}
 .modal.open{display:flex}
-.mbox{background:#14171c;border:1px solid #262c36;border-radius:20px;width:100%;max-width:420px;padding:18px;margin-bottom:20px}
+.mbox{background:#14171c;border:1px solid #262c36;border-radius:20px;width:100%;max-width:440px;padding:18px;margin-bottom:14px;max-height:88vh;overflow-y:auto}
 .inp{width:100%;background:#1c2026;border:1px solid #323946;color:#fff;padding:11px;border-radius:10px;margin:6px 0 12px;font-size:14px;outline:none}
-.btn-full{width:100%;background:#10b981;color:#000;border:none;padding:13px;border-radius:12px;font-weight:700;font-size:14px}
+.btn-full{width:100%;background:#10b981;color:#000;border:none;padding:13px;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-.hide{display:none}
+.hide{display:none!important}
 .drop{position:absolute;top:50px;left:0;right:0;background:#1c2026;border:1px solid #10b981;border-radius:10px;max-height:160px;overflow-y:auto;z-index:99;display:none}
+.d-tabs{display:flex;border-bottom:1px solid #262c36;margin:14px 0 12px;gap:4px}
+.d-tab{flex:1;background:none;border:none;color:#9ca3af;padding:9px 4px;font-size:12px;font-weight:600;border-bottom:2px solid transparent;cursor:pointer}
+.d-tab.act{color:#10b981;border-bottom-color:#10b981}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #1f242d;font-size:13px}
+.stat-row:last-child{border-bottom:none}
+.p-bar{height:8px;border-radius:99px;background:#ef4444;overflow:hidden;display:flex;margin:6px 0}
+.p-fill{height:100%;background:#10b981;transition:width .3s}
+.rng-track{height:6px;background:#262c36;border-radius:99px;position:relative;margin:8px 0}
+.rng-dot{width:12px;height:12px;border-radius:50%;background:#10b981;border:2px solid #0b0d10;position:absolute;top:-3px;transform:translateX(-50%)}
 </style>
 </head>
 <body>
@@ -72,7 +80,6 @@ html,body{background:#0b0d10;color:#f3f4f6;min-height:100vh;overflow-y:auto;-web
     <button id="btn-yenile" class="btn-sm" onclick="yenile()">↻ Yenile</button>
   </div>
 </div>
-
 <div id="v-port" class="wrap">
   <div id="p-tabs" class="tabs"></div>
   <div class="bar">
@@ -91,7 +98,7 @@ html,body{background:#0b0d10;color:#f3f4f6;min-height:100vh;overflow-y:auto;-web
       <button id="b-top" class="act" onclick="mod('top')">Toplam</button>
     </div>
   </div>
-  <div id="grafik-kutu" class="card" style="display:none;flex-direction:column;align-items:stretch;gap:12px">
+  <div id="grafik-kutu" class="card" style="display:none;flex-direction:column;align-items:stretch;gap:12px;cursor:default">
     <div style="font-size:12px;color:#9ca3af;font-weight:600">📊 Portföy Dağılımı</div>
     <div style="display:flex;align-items:center;gap:16px">
       <div id="donut" style="width:90px;height:90px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center">
@@ -102,10 +109,11 @@ html,body{background:#0b0d10;color:#f3f4f6;min-height:100vh;overflow-y:auto;-web
   </div>
   <div class="sec-head">
     <div><b>Hisselerim</b> <span id="h-say" style="background:#1c2026;padding:2px 7px;border-radius:6px;font-size:12px">0</span></div>
-    <span onclick="pSil()" style="font-size:12px;color:#f87171">Portföyü Sil</span>
+    <span onclick="pSil()" style="font-size:12px;color:#f87171;cursor:pointer">Portföyü Sil</span>
   </div>
   <div id="h-list"></div>
 </div>
+
 <div id="v-fav" class="wrap hide">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
     <h3>Favorilerim</h3>
@@ -114,11 +122,84 @@ html,body{background:#0b0d10;color:#f3f4f6;min-height:100vh;overflow-y:auto;-web
   <div id="f-list"></div>
 </div>
 
+<div id="m-detay" class="modal" onclick="if(event.target===this)kapat('m-detay')">
+  <div class="mbox">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div class="row">
+        <div id="d-ico" class="ico" style="width:44px;height:44px;font-size:13px">---</div>
+        <div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <b id="d-kod" style="font-size:18px">---</b>
+            <span id="d-sek" style="font-size:10px;background:#222730;color:#9ca3af;padding:2px 7px;border-radius:6px">BIST</span>
+          </div>
+          <div id="d-ad" style="font-size:11px;color:#9ca3af;margin-top:2px">Yükleniyor...</div>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div id="d-fiy" style="font-size:20px;font-weight:800">₺0,00</div>
+        <span id="d-yuz" class="badge pos" style="padding:2px 7px;font-size:11px">%0,00</span>
+      </div>
+    </div>
+    <div style="margin-top:14px;background:#1c2026;padding:10px 12px;border-radius:12px;border:1px solid #262c36">
+      <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700">
+        <span class="t-pos">Alım Gücü <span id="d-al-p">%50</span></span>
+        <span style="color:#9ca3af;font-weight:400" id="d-sinyal">Teknik Özet</span>
+        <span class="t-neg">Satım Gücü <span id="d-sat-p">%50</span></span>
+      </div>
+      <div class="p-bar"><div id="d-bar" class="p-fill" style="width:50%"></div></div>
+    </div>
+    <div class="d-tabs">
+      <button class="d-tab act" id="dt-genel" onclick="dSekme('genel')">Genel</button>
+      <button class="d-tab" id="dt-temel" onclick="dSekme('temel')">Temel & Teknik</button>
+      <button class="d-tab" id="dt-poz" onclick="dSekme('poz')">Pozisyonum</button>
+      <button class="d-tab" id="dt-der" onclick="dSekme('der')">Derinlik</button>
+    </div>
+    <div id="dp-genel">
+      <div style="background:#1c2026;padding:10px 12px;border-radius:12px;margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#9ca3af">
+          <span>Gün Düşük: <b id="d-low" style="color:#f3f4f6">---</b></span>
+          <span>Gün Yüksek: <b id="d-high" style="color:#f3f4f6">---</b></span>
+        </div>
+        <div class="rng-track"><div id="d-dot" class="rng-dot" style="left:50%"></div></div>
+      </div>
+      <div class="stat-row"><span style="color:#9ca3af">Açılış Fiyatı</span><b id="d-open">---</b></div>
+      <div class="stat-row"><span style="color:#9ca3af">Önceki Kapanış</span><b id="d-prev">---</b></div>
+      <div class="stat-row"><span style="color:#9ca3af">Teorik Tavan / Taban</span><b id="d-tt">---</b></div>
+      <div class="stat-row"><span style="color:#9ca3af">İşlem Hacmi (Lot)</span><b id="d-vol">---</b></div>
+    </div>
+    <div id="dp-temel" class="hide">
+      <div class="stat-row"><span style="color:#9ca3af">F/K Oranı</span><b id="d-fk">---</b></div>
+      <div class="stat-row"><span style="color:#9ca3af">PD / DD</span><b id="d-pddd">---</b></div>
+      <div class="stat-row"><span style="color:#9ca3af">Piyasa Değeri</span><b id="d-pd">---</b></div>
+      <div class="stat-row"><span style="color:#9ca3af">RSI (14)</span><b id="d-rsi">---</b></div>
+      <div class="stat-row"><span style="color:#9ca3af">52 Hafta Aralığı</span><b id="d-52w">---</b></div>
+    </div>
+    <div id="dp-poz" class="hide">
+      <div id="d-poz-var">
+        <div class="stat-row"><span style="color:#9ca3af">Elimdeki Adet</span><b id="d-p-adet">0 Lot</b></div>
+        <div class="stat-row"><span style="color:#9ca3af">Ortalama Maliyet</span><b id="d-p-mal">₺0,00</b></div>
+        <div class="stat-row"><span style="color:#9ca3af">Toplam Değer</span><b id="d-p-deg">₺0,00</b></div>
+        <div class="stat-row"><span style="color:#9ca3af">Toplam Kâr / Zarar</span><b id="d-p-kz">₺0,00</b></div>
+        <div class="stat-row"><span style="color:#9ca3af">Portföy Ağırlığı</span><b id="d-p-agr">%0,0</b></div>
+      </div>
+      <div id="d-poz-yok" class="hide" style="text-align:center;padding:20px 0;color:#9ca3af;font-size:13px">Bu hisse aktif portföyünde bulunmuyor.</div>
+    </div>
+    <div id="dp-der" class="hide" style="text-align:center;padding:12px 4px">
+      <div style="font-size:12px;color:#9ca3af;line-height:1.5;margin-bottom:12px">Canlı 25 kademe derinlik, AKD ve anlık işlem akışı için doğrudan <b>@ucretsizderinlikbot</b> terminaline geçebilirsin.</div>
+      <a id="d-bot-link" href="https://t.me" target="_blank" style="display:block;background:#2563eb;color:#fff;text-decoration:none;padding:11px;border-radius:12px;font-weight:700;font-size:13px">📊 Derinlik & AKD Botunu Aç</a>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:16px">
+      <button onclick="detayIslem('AL')" style="background:#10b981;color:#000;border:none;padding:11px;border-radius:11px;font-weight:700;font-size:13px;cursor:pointer">+ Alış Ekle</button>
+      <button onclick="detayIslem('SAT')" style="background:#ef4444;color:#fff;border:none;padding:11px;border-radius:11px;font-weight:700;font-size:13px;cursor:pointer">- Satış Düş</button>
+      <button onclick="kapat('m-detay')" style="background:#262c36;color:#9ca3af;border:none;padding:11px 14px;border-radius:11px;font-weight:700;font-size:13px;cursor:pointer">Kapat</button>
+    </div>
+  </div>
+</div>
 <div id="m-islem" class="modal"><div class="mbox">
-  <div style="display:flex;justify-content:space-between;margin-bottom:12px"><b>Hisse İşlemi</b><span onclick="kapat('m-islem')" style="font-size:20px">✕</span></div>
+  <div style="display:flex;justify-content:space-between;margin-bottom:12px"><b>Hisse İşlemi</b><span onclick="kapat('m-islem')" style="font-size:20px;cursor:pointer">✕</span></div>
   <div class="grid2">
-    <button id="t-al" onclick="tip('AL')" style="padding:9px;border-radius:9px;border:none;background:#10b981;color:#000;font-weight:700">ALIŞ EKLE</button>
-    <button id="t-sat" onclick="tip('SAT')" style="padding:9px;border-radius:9px;border:none;background:#1c2026;color:#9ca3af;font-weight:700">SATIŞ DÜŞ</button>
+    <button id="t-al" onclick="tip('AL')" style="padding:9px;border-radius:9px;border:none;background:#10b981;color:#000;font-weight:700;cursor:pointer">ALIŞ EKLE</button>
+    <button id="t-sat" onclick="tip('SAT')" style="padding:9px;border-radius:9px;border:none;background:#1c2026;color:#9ca3af;font-weight:700;cursor:pointer">SATIŞ DÜŞ</button>
   </div>
   <div style="position:relative">
     <input id="i-kod" class="inp" placeholder="Hisse Kodu (Örn: THYAO)" style="text-transform:uppercase" oninput="ara(this.value,'o1')" onkeyup="ara(this.value,'o1')" autocomplete="off">
@@ -132,7 +213,7 @@ html,body{background:#0b0d10;color:#f3f4f6;min-height:100vh;overflow-y:auto;-web
 </div></div>
 
 <div id="m-bol" class="modal"><div class="mbox">
-  <div style="display:flex;justify-content:space-between;margin-bottom:12px"><b style="color:#fbbf24">Bedelli / Bedelsiz Bölünme</b><span onclick="kapat('m-bol')" style="font-size:20px">✕</span></div>
+  <div style="display:flex;justify-content:space-between;margin-bottom:12px"><b style="color:#fbbf24">Bedelli / Bedelsiz Bölünme</b><span onclick="kapat('m-bol')" style="font-size:20px;cursor:pointer">✕</span></div>
   <select id="b-kod" class="inp"></select>
   <div class="grid2">
     <select id="b-tur" class="inp" onchange="document.getElementById('b-ruc').classList.toggle('hide',this.value!='bedelli')">
@@ -146,20 +227,20 @@ html,body{background:#0b0d10;color:#f3f4f6;min-height:100vh;overflow-y:auto;-web
 </div></div>
 
 <div id="m-toplu" class="modal"><div class="mbox">
-  <div style="display:flex;justify-content:space-between;margin-bottom:8px"><b style="color:#60a5fa">Toplu Hisse Ekle</b><span onclick="kapat('m-toplu')" style="font-size:20px">✕</span></div>
+  <div style="display:flex;justify-content:space-between;margin-bottom:8px"><b style="color:#60a5fa">Toplu Hisse Ekle</b><span onclick="kapat('m-toplu')" style="font-size:20px;cursor:pointer">✕</span></div>
   <div style="font-size:11px;color:#9ca3af;margin-bottom:6px">Her satıra: <b>HİSSE ADET MALİYET</b> yazıp yapıştır.</div>
-  <textarea id="t-metin" rows="5" class="inp" placeholder="THYAO 100 315.50&#10;ASELS 250 74.20"></textarea>
+  <div id="t-alan"></div>
   <button class="btn-full" style="background:#60a5fa" onclick="topluKaydet()">Tümünü Portföye Aktar</button>
 </div></div>
 
 <div id="m-yeni" class="modal"><div class="mbox">
-  <div style="display:flex;justify-content:space-between;margin-bottom:12px"><b>Yeni Sanal Portföy</b><span onclick="kapat('m-yeni')" style="font-size:20px">✕</span></div>
+  <div style="display:flex;justify-content:space-between;margin-bottom:12px"><b>Yeni Sanal Portföy</b><span onclick="kapat('m-yeni')" style="font-size:20px;cursor:pointer">✕</span></div>
   <input id="y-ad" class="inp" placeholder="Portföy Adı (Örn: Temettü)">
   <button class="btn-full" onclick="yeniPort()">Oluştur</button>
 </div></div>
 
 <div id="m-fav" class="modal"><div class="mbox">
-  <div style="display:flex;justify-content:space-between;margin-bottom:12px"><b>Favori Ekle</b><span onclick="kapat('m-fav')" style="font-size:20px">✕</span></div>
+  <div style="display:flex;justify-content:space-between;margin-bottom:12px"><b>Favori Ekle</b><span onclick="kapat('m-fav')" style="font-size:20px;cursor:pointer">✕</span></div>
   <div style="position:relative">
     <input id="f-kod" class="inp" placeholder="Hisse Kodu (Örn: ASELS)" style="text-transform:uppercase" oninput="ara(this.value,'o2')" onkeyup="ara(this.value,'o2')" autocomplete="off">
     <div id="o2" class="drop"></div>
@@ -190,22 +271,33 @@ function tamEkranYap() {
 tamEkranYap();
 setTimeout(tamEkranYap, 350);
 
+(function topluKutuKur(){
+  const alan = document.getElementById('t-alan');
+  if(alan && !document.getElementById('t-metin')){
+    const ta = document.createElement('textarea');
+    ta.id = 't-metin';
+    ta.rows = 5;
+    ta.className = 'inp';
+    ta.placeholder = 'THYAO 100 315.50\nASELS 250 74.20';
+    alan.appendChild(ta);
+  }
+})();
 
 let st=JSON.parse(localStorage.getItem('bist_app'))||{ak:'Ana Portföy',md:'top',pf:{'Ana Portföy':{'ISKPL':{a:339,m:2.95},'EKIZ':{a:28,m:36.10},'RUZYE':{a:294,m:3.42},'BERA':{a:98,m:10.27}}},fv:['CANTE','POLHO','THYAO']};
-let fc={},it='AL';
+let fc={},it='AL',seciliHisse='';
 const sv=()=>localStorage.setItem('bist_app',JSON.stringify(st));
-const tl=n=>'₺'+n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const tl=n=>'₺'+Number(n||0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const BIST="A1CAP,ACSEL,ADEL,ADESE,ADGYO,AEFES,AFYON,AGESA,AGHOL,AGROT,AGYO,AHGAZ,AHSGY,AKBNK,AKCNS,AKENR,AKFGY,AKFYE,AKGRT,AKMGY,AKSA,AKSEN,AKSGY,AKSUE,AKYHO,ALARK,ALBRK,ALCAR,ALCTL,ALFAS,ALGYO,ALKA,ALKIM,ALKLC,ALMAD,ALTNY,ALVES,ANELE,ANGEN,ANHYT,ANSGR,ARASE,ARCLK,ARDYZ,ARENA,ARMGD,ARSAN,ARTMS,ARZUM,ASELS,ASGYO,ASTOR,ASUZU,ATAGY,ATAKP,ATATP,ATEKS,ATLAS,ATSYH,AVGYO,AVHOL,AVOD,AVPGY,AVTUR,AYCES,AYDEM,AYEN,AYES,AYGAZ,AZTEK,BAGFS,BAHKM,BAKAB,BALAT,BANVT,BARMA,BASCM,BASGZ,BAYRK,BEGYO,BERA,BESTE,BEYAZ,BFREN,BIENY,BIGCH,BIMAS,BINBN,BINHO,BIOEN,BIZIM,BJKAS,BLCYT,BMSCH,BMSTL,BNTAS,BOBET,BORLS,BORSK,BOSSA,BRISA,BRKO,BRKSN,BRKVY,BRLSM,BRMEN,BRSAN,BRYAT,BSOKE,BTCIM,BUCIM,BURCE,BURVA,BVSAN,BYDNR,CANTE,CASA,CATES,CCOLA,CELHA,CEMAS,CEMTS,CEMZY,CEOEM,CGCAM,CIMSA,CLEBI,CMBTN,CMENT,CONSE,COSMO,CRDFA,CRFSA,CUSAN,CVKMD,CWENE,DAGHL,DAGI,DAPGM,DARDL,DCTTR,DENGE,DERHL,DERIM,DESA,DESPC,DEVA,DGATE,DGGYO,DGNMO,DIRIT,DITAS,DMRGD,DMSAS,DNISI,DOAS,DOBUR,DOCO,DOFER,DOGUB,DOHOL,DOKTA,DURDO,DURKN,DYOBY,DZGYO,EBEBK,ECILC,ECZYT,EDATA,EDIP,EFORC,EGEEN,EGEPO,EGGUB,EGPRO,EGSER,EKGYO,EKIZ,EKOS,EKSUN,ELITE,EMKEL,EMNIS,ENERY,ENJSA,ENKAI,ENSRI,ENTRA,EPLAS,ERBOS,ERCB,EREGL,ERSU,ESCAR,ESCOM,ESEN,ETILR,ETYAT,EUHOL,EUKYO,EUPWR,EUREN,EUYO,EYGYO,FADE,FENER,FLAP,FMIZP,FONET,FORMT,FORTE,FRIGO,FROTO,FZLGY,GARAN,GARFA,GEDIK,GEDZA,GENIL,GENTS,GEREL,GESAN,GIPTA,GLBMD,GLCVY,GLRYH,GLYHO,GMTAS,GOKNR,GOLDA,GOLTS,GOODY,GOZDE,GRNYO,GRSEL,GRTHO,GSDDE,GSDHO,GSRAY,GUBRF,GUNDG,GWIND,GZNMI,HALKB,HATEK,HATSN,HDFGS,HEDEF,HEKTS,HKTM,HLGYO,HOROZ,HRKET,HTTBT,HUBVC,HUNER,HURGZ,ICBCT,ICUGS,IDGYO,IEYHO,IHAAS,IHEVA,IHGZT,IHLAS,IHLGM,IHYAY,IMASM,INDES,INFO,INGRM,INTEK,INTEM,INVEO,INVES,IPEKE,ISATR,ISBIR,ISBTR,ISCTR,ISDMR,ISFIN,ISGSY,ISGYO,ISIST,ISKPL,ISKUR,ISMEN,ISSEN,ISYAT,IZENR,IZFAS,IZINV,IZMDC,JANTS,KAPLM,KAREL,KARSN,KARTN,KARYE,KATMR,KAYSE,KBORU,KCAER,KCHOL,KENT,KERVN,KERVT,KFEIN,KGYO,KIMMR,KLGYO,KLKIM,KLMSN,KLNMA,KLRHO,KLSER,KLSYN,KMPUR,KNFRT,KOCMT,KONKA,KONTR,KONYA,KOPOL,KORDS,KOTON,KOZAA,KOZAL,KRDMA,KRDMB,KRDMD,KRGYO,KRONT,KRPLS,KRSTL,KRTEK,KRVGD,KSTUR,KTLEV,KTSKR,KUTPO,KUVVA,KUYAS,KZBGY,KZGYO,LIDER,LIDFA,LILAK,LINK,LKMNH,LMKDC,LOGO,LRSHO,LUKSK,LYDHO,LYDYE,MAALT,MACKO,MAGEN,MAKIM,MAKTK,MANAS,MARBL,MARKA,MARTI,MAVI,MEDTR,MEGAP,MEGMT,MEKAG,MEPET,MERCN,MERIT,MERKO,METRO,METUR,MGROS,MHRGY,MIATK,MMCAS,MNDRS,MNDTR,MOBTL,MOGAN,MPARK,MRGYO,MRSHL,MSGYO,MTRKS,MTRYO,MZHLD,NATEN,NETAS,NIBAS,NTGAZ,NTHOL,NUGYO,NUHCM,OBAMS,OBASE,ODAS,ODINE,OFSYM,ONCSM,ONRYT,ORCAY,ORGE,ORMA,OSMEN,OSTIM,OTKAR,OTTO,OYAKC,OYAYO,OYLUM,OYYAT,OZATD,OZGYO,OZKGY,OZRDN,OZSUB,OZYSR,PAGYO,PAMEL,PAPIL,PARSN,PASEU,PATEK,PCILT,PEHOL,PEKGY,PENGD,PENTA,PETKM,PETUN,PGSUS,PINSU,PKART,PKENT,PLTUR,PNLSN,PNSUT,POLHO,POLTK,PRDGS,PRKAB,PRKME,PRZMA,PSDTC,PSGYO,QNBFK,QNBFL,QUAGR,RALYH,RAYSG,REEDR,RGYAS,RNPOL,RODRG,ROYAL,RTALB,RUBNS,RUZYE,RYGYO,RYSAS,SAFKR,SAHOL,SAMAT,SANEL,SANFM,SANKO,SARKY,SASA,SAYAS,SDTTR,SEGMN,SEGYO,SEKFK,SEKUR,SELEC,SELGD,SELVA,SEYKM,SILVR,SISE,SKBNK,SKTAS,SKYLP,SKYMD,SMART,SMRTG,SNGYO,SNICA,SNKRN,SNPAM,SODSN,SOKE,SOKM,SONME,SRVGY,SUMAS,SUNTK,SURGY,SUWEN,TABGD,TARKM,TATEN,TATGD,TAVHL,TBORG,TCELL,TCKRC,TDGYO,TEKTU,TERA,TEZOL,TGSAS,THYAO,TKFEN,TKNSA,TLMAN,TMPOL,TMSN,TNZTP,TOASO,TRCAS,TRGYO,TRILC,TSGYO,TSKB,TSPOR,TTKOM,TTRAK,TUCLK,TUKAS,TUPRS,TUREX,TURGG,TURSG,UFUK,ULAS,ULKER,ULUFA,ULUSE,ULUUN,UMPAS,UNLU,USAK,UZERB,VAKBN,VAKFN,VAKKO,VANGD,VBTYZ,VERTU,VERUS,VESBE,VESTL,VKFYO,VKGYO,VKING,VRGYO,YAPRK,YATAS,YAYLA,YBTAS,YEOTK,YESIL,YGGYO,YGYO,YIGIT,YKBNK,YKSLN,YONGA,YUNSA,YYAPI,YYLGD,ZEDUR,ZOREN,ZRGYO".split(",");
+
 async function yenile(){
   let btn=document.getElementById('btn-yenile');
   if(btn)btn.textContent='⏳ Bekle...';
   try{
-     let r=await fetch('./fiyatlar.json?t='+Date.now());
+    let r=await fetch('./fiyatlar.json?t='+Date.now());
     if(r.ok){
       let veri=await r.json();
       Object.assign(fc,veri);
     }
- 
   }catch(e){}
   ciz();
   if(btn)btn.textContent='↻ Yenile';
@@ -232,7 +324,7 @@ function ciz(){
     let deg=a*f,mal=a*m,gk=(f-o)*a;
     tv+=deg;tm+=mal;tg+=gk;
     let kz=st.md=='gun'?gk:(deg-mal),ky=st.md=='gun'?gy:(mal>0?((deg-mal)/mal)*100:0),pz=kz>=0;
-    hl.innerHTML+=`<div class="card" onclick="hizli('${s}')"><div class="row"><div class="ico">${s.slice(0,4)}</div><div><b>${s}</b> <span style="font-size:12px;color:#9ca3af">${a} Adet</span><div style="font-size:12px;color:#9ca3af;margin-top:2px">${tl(f)} <span class="${gy>=0?'t-pos':'t-neg'}">${gy>=0?'+':''}%${gy.toFixed(2)}</span></div></div></div><div style="text-align:right"><b>${tl(deg)}</b> <span style="font-size:11px;color:#6b7280">${tl(m)}</span><div class="${pz?'t-pos':'t-neg'}" style="font-size:12px;font-weight:700;margin-top:2px">${pz?'+':''}${tl(kz)} (${pz?'+':''}%${ky.toFixed(2)})</div></div></div>`;
+    hl.innerHTML+=`<div class="card" onclick="detayAc('${s}')"><div class="row"><div class="ico">${s.slice(0,4)}</div><div><b>${s}</b> <span style="font-size:12px;color:#9ca3af">${a} Adet</span><div style="font-size:12px;color:#9ca3af;margin-top:2px">${tl(f)} <span class="${gy>=0?'t-pos':'t-neg'}">${gy>=0?'+':''}%${gy.toFixed(2)}</span></div></div></div><div style="text-align:right"><b>${tl(deg)}</b> <span style="font-size:11px;color:#6b7280">${tl(m)}</span><div class="${pz?'t-pos':'t-neg'}" style="font-size:12px;font-weight:700;margin-top:2px">${pz?'+':''}${tl(kz)} (${pz?'+':''}%${ky.toFixed(2)})</div></div></div>`;
   });
 
   let gkutu=document.getElementById('grafik-kutu');
@@ -259,10 +351,114 @@ function ciz(){
   let fl=document.getElementById('f-list');fl.innerHTML='';
   st.fv.forEach(s=>{
     let v=fc[s],f=v?tl(v.f):'---',y=v?v.y:0,pz=y>=0;
-    fl.innerHTML+=`<div class="card"><div><b>${s}</b><div style="font-size:11px;color:#6b7280">BIST Pay</div></div><div class="row" style="gap:10px"><div style="text-align:right"><b>${f}</b><div><span class="badge ${pz?'pos':'neg'}" style="padding:2px 6px;font-size:11px">${pz?'+':''}%${y.toFixed(2)}</span></div></div><span onclick="favSil('${s}')" style="color:#6b7280;font-size:18px;padding:4px">✕</span></div></div>`;
+    fl.innerHTML+=`<div class="card" onclick="detayAc('${s}')"><div><b>${s}</b><div style="font-size:11px;color:#6b7280">BIST Pay</div></div><div class="row" style="gap:10px"><div style="text-align:right"><b>${f}</b><div><span class="badge ${pz?'pos':'neg'}" style="padding:2px 6px;font-size:11px">${pz?'+':''}%${y.toFixed(2)}</span></div></div><span onclick="event.stopPropagation();favSil('${s}')" style="color:#6b7280;font-size:18px;padding:4px">✕</span></div></div>`;
+  });
+}
+function dSekme(ad){
+  ['genel','temel','poz','der'].forEach(k=>{
+    document.getElementById('dt-'+k).classList.toggle('act',k===ad);
+    document.getElementById('dp-'+k).classList.toggle('hide',k!==ad);
   });
 }
 
+function detayIslem(t){
+  kapat('m-detay');
+  tip(t);
+  document.getElementById('i-kod').value=seciliHisse;
+  if(fc[seciliHisse])document.getElementById('i-fiy').value=fc[seciliHisse].f;
+  ac('m-islem');
+}
+
+async function detayAc(s){
+  seciliHisse=s;
+  dSekme('genel');
+  document.getElementById('d-ico').textContent=s.slice(0,4);
+  document.getElementById('d-kod').textContent=s;
+  document.getElementById('d-ad').textContent='Veriler çekiliyor...';
+  document.getElementById('d-sek').textContent='BIST';
+  document.getElementById('d-bot-link').href='https://' + ['t','me'].join('.') + '/ucretsizderinlikbot?start=' + s;
+
+  let v=fc[s]||{};
+  let f=v.f||0,o=v.o||f,y=v.y||0;
+  guncelleDetayUst(f,y,o);
+
+  let hs=st.pf[st.ak]||{},poz=hs[s];
+  if(poz){
+    document.getElementById('d-poz-var').classList.remove('hide');
+    document.getElementById('d-poz-yok').classList.add('hide');
+    let tv=Object.keys(hs).reduce((acc,k)=>acc+hs[k].a*(fc[k]?fc[k].f:hs[k].m),0);
+    let deg=poz.a*(f||poz.m),mal=poz.a*poz.m,kz=deg-mal,ky=mal>0?(kz/mal)*100:0;
+    document.getElementById('d-p-adet').textContent=poz.a.toLocaleString('tr-TR')+' Lot';
+    document.getElementById('d-p-mal').textContent=tl(poz.m);
+    document.getElementById('d-p-deg').textContent=tl(deg);
+    let kzEl=document.getElementById('d-p-kz');
+    kzEl.textContent=(kz>=0?'+':'')+tl(kz)+' ('+(kz>=0?'+':'')+'%'+ky.toFixed(2)+')';
+    kzEl.className=kz>=0?'t-pos':'t-neg';
+    document.getElementById('d-p-agr').textContent='%'+(tv>0?((deg/tv)*100).toFixed(1):'0.0');
+  }else{
+    document.getElementById('d-poz-var').classList.add('hide');
+    document.getElementById('d-poz-yok').classList.remove('hide');
+  }
+
+  ac('m-detay');
+
+  try{
+    let tvUrl='https://scanner.' + ['tradingview','com'].join('.') + '/turkey/scan';
+    let res=await fetch(tvUrl,{
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=UTF-8'},
+      body:JSON.stringify({
+        symbols:{tickers:['BIST:'+s],query:{types:[]}},
+        columns:['description','sector','close','change','open','high','low','volume','Recommend.All','RSI','price_earnings_ttm','price_book_fq','market_cap_basic','price_52_week_high','price_52_week_low']
+      })
+    });
+    if(res.ok){
+      let j=await res.json();
+      if(j.data&&j.data[0]){
+        let d=j.data[0].d;
+        let [desc,sek,cls,chg,opn,hi,lo,vol,rec,rsi,fk,pddd,mcap,w52h,w52l]=d;
+        document.getElementById('d-ad').textContent=desc||s+' A.Ş.';
+        if(sek)document.getElementById('d-sek').textContent=sek;
+        if(cls)guncelleDetayUst(cls,chg||0,opn||cls,hi,lo,vol);
+
+        let alOran=rec!=null?Math.round(((rec+1)/2)*100):50;
+        alOran=Math.max(5,Math.min(95,alOran));
+        document.getElementById('d-al-p').textContent='%'+alOran;
+        document.getElementById('d-sat-p').textContent='%'+(100-alOran);
+        document.getElementById('d-bar').style.width=alOran+'%';
+        document.getElementById('d-sinyal').textContent=rec>0.2?'GÜÇLÜ AL':rec>0.05?'AL':rec<-0.2?'GÜÇLÜ SAT':rec<-0.05?'SAT':'NÖTR';
+
+        document.getElementById('d-fk').textContent=fk?fk.toFixed(2):'---';
+        document.getElementById('d-pddd').textContent=pddd?pddd.toFixed(2):'---';
+        document.getElementById('d-pd').textContent=mcap?'₺'+(mcap/1e9).toFixed(2)+' Mr':'---';
+        document.getElementById('d-rsi').textContent=rsi?rsi.toFixed(1):'---';
+        document.getElementById('d-52w').textContent=(w52l&&w52h)?(tl(w52l)+' - '+tl(w52h)):'---';
+        return;
+      }
+    }
+  }catch(e){}
+  document.getElementById('d-ad').textContent=s+' (Borsa İstanbul)';
+}
+
+function guncelleDetayUst(f,y,o,hi,lo,vol){
+  document.getElementById('d-fiy').textContent=f?tl(f):'---';
+  let yEl=document.getElementById('d-yuz');
+  yEl.className='badge '+(y>=0?'pos':'neg');
+  yEl.textContent=(y>=0?'+':'')+'%'+Number(y||0).toFixed(2);
+  document.getElementById('d-open').textContent=o?tl(o):'---';
+  let prev=f/(1+(y/100));
+  document.getElementById('d-prev').textContent=prev?tl(prev):'---';
+  document.getElementById('d-tt').textContent=prev?(tl(prev*1.10)+' / '+tl(prev*0.90)):'---';
+  document.getElementById('d-low').textContent=lo?tl(lo):(f?tl(f):'---');
+  document.getElementById('d-high').textContent=hi?tl(hi):(f?tl(f):'---');
+  document.getElementById('d-vol').textContent=vol?Number(vol).toLocaleString('tr-TR'):'---';
+  if(hi&&lo&&hi>lo){
+    let pct=Math.max(0,Math.min(100,((f-lo)/(hi-lo))*100));
+    document.getElementById('d-dot').style.left=pct+'%';
+  }else{
+    document.getElementById('d-dot').style.left='50%';
+  }
+}
 function ara(q,id){
   let k=document.getElementById(id),v=q.trim().toUpperCase();
   if(!v){k.style.display='none';return;}
@@ -271,7 +467,7 @@ function ara(q,id){
   k.innerHTML='';
   m.forEach(kod=>{
     let d=document.createElement('div');
-    d.style.cssText='padding:10px 12px;border-bottom:1px solid #262c36;font-size:13px;font-weight:700';
+    d.style.cssText='padding:10px 12px;border-bottom:1px solid #262c36;font-size:13px;font-weight:700;cursor:pointer';
     d.textContent=kod;
     d.onclick=()=>{
       let inp=id=='o1'?document.getElementById('i-kod'):document.getElementById('f-kod');
@@ -294,7 +490,6 @@ const ac=id=>{
   document.getElementById(id).classList.add('open');
 };
 const kapat=id=>document.getElementById(id).classList.remove('open');
-const hizli=s=>{document.getElementById('i-kod').value=s;ac('m-islem');};
 const tip=t=>{it=t;document.getElementById('t-al').style.background=t=='AL'?'#10b981':'#1c2026';document.getElementById('t-al').style.color=t=='AL'?'#000':'#9ca3af';document.getElementById('t-sat').style.background=t=='SAT'?'#ef4444':'#1c2026';document.getElementById('t-sat').style.color=t=='SAT'?'#fff':'#9ca3af';};
 
 function islemKaydet(){
@@ -311,12 +506,14 @@ function bolUygula(){
   sv();kapat('m-bol');ciz();
 }
 function topluKaydet(){
-  let satirlar=document.getElementById('t-metin').value.trim().split('\n'),p=st.pf[st.ak];
+  let el=document.getElementById('t-metin');
+  if(!el)return;
+  let satirlar=el.value.trim().split('\n'),p=st.pf[st.ak];
   satirlar.forEach(s=>{
     let parca=s.trim().replace(/,/g,'.').split(/\s+/);
     if(parca.length>=3){let kod=parca[0].toUpperCase(),lot=+parca[1],fiy=+parca[2];if(kod&&lot>0&&fiy>0)p[kod]?p[kod]={a:p[kod].a+lot,m:((p[kod].a*p[kod].m)+(lot*fiy))/(p[kod].a+lot)}:p[kod]={a:lot,m:fiy};}
   });
-  sv();kapat('m-toplu');document.getElementById('t-metin').value='';yenile();
+  sv();kapat('m-toplu');el.value='';yenile();
 }
 function yeniPort(){let ad=document.getElementById('y-ad').value.trim();if(!ad)return;if(!st.pf[ad])st.pf[ad]={};st.ak=ad;sv();kapat('m-yeni');ciz();}
 function pSil(){if(Object.keys(st.pf).length<=1)return alert('En az 1 portföy kalmalı');delete st.pf[st.ak];st.ak=Object.keys(st.pf)[0];sv();yenile();}
