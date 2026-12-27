@@ -761,7 +761,7 @@ function topluKaydet(){
   sv();kapat('m-toplu');el.value='';yenile();
 }
 function yeniPort(){let ad=document.getElementById('y-ad').value.trim();if(!ad)return;if(!st.pf[ad])st.pf[ad]={};st.ak=ad;sv();kapat('m-yeni');ciz();}
-function pSil(){if(Object.keys(st.pf).length<=1)return alert('En az 1 portföy kalmalı');delete st.pf[st.ak];st.ak=Object.keys(st.pf)[0];sv();yenile();}
+function pSil(){if(Object.keys(st.pf).length<=1)return;const sil=()=>{delete st.pf[st.ak];st.ak=Object.keys(st.pf)[0];sv();ciz();};const msg='"'+st.ak+'" portföyünü silmek istediğine emin misin?';if(window.Telegram?.WebApp?.showConfirm){Telegram.WebApp.showConfirm(msg,ok=>{if(ok)sil();});}else if(confirm(msg)){sil();}}
 function favEkle(){let h=document.getElementById('f-kod').value.trim().toUpperCase();if(h&&!st.fv.includes(h)){st.fv.push(h);sv();}kapat('m-fav');yenile();}
 function favSil(h){st.fv=st.fv.filter(function(x){return x!=h;});sv();ciz();}
 
