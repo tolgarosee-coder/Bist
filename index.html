@@ -128,18 +128,22 @@ html,body{background:#0b0d10;color:#f3f4f6;min-height:100vh;overflow-y:auto;-web
       <div class="row">
         <div id="d-ico" class="ico" style="width:44px;height:44px;font-size:13px">---</div>
         <div>
-          <div style="display:flex;align-items:center;gap:6px">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
             <b id="d-kod" style="font-size:18px">---</b>
             <span id="d-sek" style="font-size:10px;background:#222730;color:#9ca3af;padding:2px 7px;border-radius:6px">BIST</span>
           </div>
           <div id="d-ad" style="font-size:11px;color:#9ca3af;margin-top:2px">Yükleniyor...</div>
         </div>
       </div>
-      <div style="text-align:right">
-        <div id="d-fiy" style="font-size:20px;font-weight:800">₺0,00</div>
-        <span id="d-yuz" class="badge pos" style="padding:2px 7px;font-size:11px">%0,00</span>
+      <div style="display:flex;align-items:flex-start;gap:8px">
+        <div style="text-align:right">
+          <div id="d-fiy" style="font-size:20px;font-weight:800">₺0,00</div>
+          <span id="d-yuz" class="badge pos" style="padding:2px 7px;font-size:11px">%0,00</span>
+        </div>
+        <button id="d-fav-yildiz" onclick="detayFavToggle()" style="background:#1c2026;border:1px solid #262c36;color:#fbbf24;width:34px;height:34px;border-radius:10px;font-size:16px;cursor:pointer;flex-shrink:0">☆</button>
       </div>
     </div>
+
     <div style="margin-top:14px;background:#1c2026;padding:10px 12px;border-radius:12px;border:1px solid #262c36">
       <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700">
         <span class="t-pos">Alım Gücü <span id="d-al-p">%50</span></span>
@@ -148,12 +152,13 @@ html,body{background:#0b0d10;color:#f3f4f6;min-height:100vh;overflow-y:auto;-web
       </div>
       <div class="p-bar"><div id="d-bar" class="p-fill" style="width:50%"></div></div>
     </div>
+
     <div class="d-tabs">
       <button class="d-tab act" id="dt-genel" onclick="dSekme('genel')">Genel</button>
       <button class="d-tab" id="dt-temel" onclick="dSekme('temel')">Temel & Teknik</button>
       <button class="d-tab" id="dt-poz" onclick="dSekme('poz')">Pozisyonum</button>
-      <button class="d-tab" id="dt-der" onclick="dSekme('der')">Derinlik</button>
     </div>
+
     <div id="dp-genel">
       <div style="background:#1c2026;padding:10px 12px;border-radius:12px;margin-bottom:10px">
         <div style="display:flex;justify-content:space-between;font-size:11px;color:#9ca3af">
@@ -167,13 +172,18 @@ html,body{background:#0b0d10;color:#f3f4f6;min-height:100vh;overflow-y:auto;-web
       <div class="stat-row"><span style="color:#9ca3af">Teorik Tavan / Taban</span><b id="d-tt">---</b></div>
       <div class="stat-row"><span style="color:#9ca3af">İşlem Hacmi (Lot)</span><b id="d-vol">---</b></div>
     </div>
+
     <div id="dp-temel" class="hide">
       <div class="stat-row"><span style="color:#9ca3af">F/K Oranı</span><b id="d-fk">---</b></div>
       <div class="stat-row"><span style="color:#9ca3af">PD / DD</span><b id="d-pddd">---</b></div>
       <div class="stat-row"><span style="color:#9ca3af">Piyasa Değeri</span><b id="d-pd">---</b></div>
+      <div class="stat-row"><span style="color:#9ca3af">Temettü Verimi</span><b id="d-tem">---</b></div>
+      <div class="stat-row"><span style="color:#9ca3af">Net Kâr Marjı</span><b id="d-marj">---</b></div>
       <div class="stat-row"><span style="color:#9ca3af">RSI (14)</span><b id="d-rsi">---</b></div>
+      <div class="stat-row"><span style="color:#9ca3af">Hareketli Ort. (MA50 / MA200)</span><b id="d-ma">---</b></div>
       <div class="stat-row"><span style="color:#9ca3af">52 Hafta Aralığı</span><b id="d-52w">---</b></div>
     </div>
+
     <div id="dp-poz" class="hide">
       <div id="d-poz-var">
         <div class="stat-row"><span style="color:#9ca3af">Elimdeki Adet</span><b id="d-p-adet">0 Lot</b></div>
@@ -182,12 +192,11 @@ html,body{background:#0b0d10;color:#f3f4f6;min-height:100vh;overflow-y:auto;-web
         <div class="stat-row"><span style="color:#9ca3af">Toplam Kâr / Zarar</span><b id="d-p-kz">₺0,00</b></div>
         <div class="stat-row"><span style="color:#9ca3af">Portföy Ağırlığı</span><b id="d-p-agr">%0,0</b></div>
       </div>
-      <div id="d-poz-yok" class="hide" style="text-align:center;padding:20px 0;color:#9ca3af;font-size:13px">Bu hisse aktif portföyünde bulunmuyor.</div>
+      <div id="d-poz-yok" class="hide" style="text-align:center;padding:20px 0;color:#9ca3af;font-size:13px">
+        Bu hisse aktif portföyünde bulunmuyor.
+      </div>
     </div>
-    <div id="dp-der" class="hide" style="text-align:center;padding:12px 4px">
-      <div style="font-size:12px;color:#9ca3af;line-height:1.5;margin-bottom:12px">Canlı 25 kademe derinlik, AKD ve anlık işlem akışı için doğrudan <b>@ucretsizderinlikbot</b> terminaline geçebilirsin.</div>
-      <a id="d-bot-link" href="https://t.me" target="_blank" style="display:block;background:#2563eb;color:#fff;text-decoration:none;padding:11px;border-radius:12px;font-weight:700;font-size:13px">📊 Derinlik & AKD Botunu Aç</a>
-    </div>
+
     <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:16px">
       <button onclick="detayIslem('AL')" style="background:#10b981;color:#000;border:none;padding:11px;border-radius:11px;font-weight:700;font-size:13px;cursor:pointer">+ Alış Ekle</button>
       <button onclick="detayIslem('SAT')" style="background:#ef4444;color:#fff;border:none;padding:11px;border-radius:11px;font-weight:700;font-size:13px;cursor:pointer">- Satış Düş</button>
@@ -283,6 +292,29 @@ setTimeout(tamEkranYap, 350);
   }
 })();
 
+const SEKTOR_TR = {
+  'Producer Manufacturing':'Üretim & Sanayi',
+  'Electronic Technology':'Elektronik & Teknoloji',
+  'Technology Services':'Yazılım & Bilişim',
+  'Finance':'Finans & Bankacılık',
+  'Retail Trade':'Perakende Ticaret',
+  'Consumer Non-Durables':'Tüketim Malları & Gıda',
+  'Consumer Durables':'Dayanıklı Tüketim',
+  'Energy Minerals':'Enerji & Madencilik',
+  'Non-Energy Minerals':'Maden & Metal',
+  'Utilities':'Elektrik & Altyapı',
+  'Transportation':'Ulaştırma & Lojistik',
+  'Health Technology':'Sağlık & İlaç',
+  'Health Services':'Sağlık Hizmetleri',
+  'Process Industries':'Kimya & Hammadde',
+  'Industrial Services':'Endüstriyel Hizmetler',
+  'Commercial Services':'Ticari Hizmetler',
+  'Communications':'İletişim & Telekom',
+  'Consumer Services':'Hizmet & Turizm',
+  'Distribution Services':'Dağıtım & Toptan',
+  'Miscellaneous':'Holding & Yatırım'
+};
+
 let st=JSON.parse(localStorage.getItem('bist_app'))||{ak:'Ana Portföy',md:'top',pf:{'Ana Portföy':{'ISKPL':{a:339,m:2.95},'EKIZ':{a:28,m:36.10},'RUZYE':{a:294,m:3.42},'BERA':{a:98,m:10.27}}},fv:['CANTE','POLHO','THYAO']};
 let fc={},it='AL',seciliHisse='';
 const sv=()=>localStorage.setItem('bist_app',JSON.stringify(st));
@@ -351,14 +383,26 @@ function ciz(){
   let fl=document.getElementById('f-list');fl.innerHTML='';
   st.fv.forEach(s=>{
     let v=fc[s],f=v?tl(v.f):'---',y=v?v.y:0,pz=y>=0;
-    fl.innerHTML+=`<div class="card" onclick="detayAc('${s}')"><div><b>${s}</b><div style="font-size:11px;color:#6b7280">BIST Pay</div></div><div class="row" style="gap:10px"><div style="text-align:right"><b>${f}</b><div><span class="badge ${pz?'pos':'neg'}" style="padding:2px 6px;font-size:11px">${pz?'+':''}%${y.toFixed(2)}</span></div></div><span onclick="event.stopPropagation();favSil('${s}')" style="color:#6b7280;font-size:18px;padding:4px">✕</span></div></div>`;
+    fl.innerHTML += '<div class="card" onclick="detayAc(\'' + s + '\')"><div><b>' + s + '</b><div style="font-size:11px;color:#6b7280">BIST Pay</div></div><div class="row" style="gap:10px"><div style="text-align:right"><b>' + f + '</b><div><span class="badge ' + (pz ? 'pos' : 'neg') + '" style="padding:2px 6px;font-size:11px">' + (pz ? '+' : '') + '%' + y.toFixed(2) + '</span></div></div><span onclick="event.stopPropagation();favSil(\'' + s + '\')" style="color:#6b7280;font-size:18px;padding:4px">✕</span></div></div>';
   });
 }
 function dSekme(ad){
-  ['genel','temel','poz','der'].forEach(k=>{
+  ['genel','temel','poz'].forEach(function(k){
     document.getElementById('dt-'+k).classList.toggle('act',k===ad);
     document.getElementById('dp-'+k).classList.toggle('hide',k!==ad);
   });
+}
+
+function detayFavToggle(){
+  if(!seciliHisse) return;
+  if(st.fv.includes(seciliHisse)){
+    st.fv = st.fv.filter(function(x){ return x !== seciliHisse; });
+  } else {
+    st.fv.push(seciliHisse);
+  }
+  sv();
+  ciz();
+  document.getElementById('d-fav-yildiz').textContent = st.fv.includes(seciliHisse) ? '★' : '☆';
 }
 
 function detayIslem(t){
@@ -376,7 +420,7 @@ async function detayAc(s){
   document.getElementById('d-kod').textContent=s;
   document.getElementById('d-ad').textContent='Veriler çekiliyor...';
   document.getElementById('d-sek').textContent='BIST';
-  document.getElementById('d-bot-link').href='https://' + ['t','me'].join('.') + '/ucretsizderinlikbot?start=' + s;
+  document.getElementById('d-fav-yildiz').textContent = st.fv.includes(s) ? '★' : '☆';
 
   let v=fc[s]||{};
   let f=v.f||0,o=v.o||f,y=v.y||0;
@@ -386,7 +430,7 @@ async function detayAc(s){
   if(poz){
     document.getElementById('d-poz-var').classList.remove('hide');
     document.getElementById('d-poz-yok').classList.add('hide');
-    let tv=Object.keys(hs).reduce((acc,k)=>acc+hs[k].a*(fc[k]?fc[k].f:hs[k].m),0);
+    let tv=Object.keys(hs).reduce(function(acc,k){return acc+hs[k].a*(fc[k]?fc[k].f:hs[k].m);},0);
     let deg=poz.a*(f||poz.m),mal=poz.a*poz.m,kz=deg-mal,ky=mal>0?(kz/mal)*100:0;
     document.getElementById('d-p-adet').textContent=poz.a.toLocaleString('tr-TR')+' Lot';
     document.getElementById('d-p-mal').textContent=tl(poz.m);
@@ -409,17 +453,24 @@ async function detayAc(s){
       headers:{'Content-Type':'text/plain;charset=UTF-8'},
       body:JSON.stringify({
         symbols:{tickers:['BIST:'+s],query:{types:[]}},
-        columns:['description','sector','close','change','open','high','low','volume','Recommend.All','RSI','price_earnings_ttm','price_book_fq','market_cap_basic','price_52_week_high','price_52_week_low']
+        columns:[
+          'description','sector','close','change','open','high','low','volume',
+          'Recommend.All','RSI','price_earnings_ttm','price_book_fq','market_cap_basic',
+          'price_52_week_high','price_52_week_low','dividend_yield_recent','net_margin_ttm','SMA50','SMA200'
+        ]
       })
     });
     if(res.ok){
       let j=await res.json();
       if(j.data&&j.data[0]){
         let d=j.data[0].d;
-        let [desc,sek,cls,chg,opn,hi,lo,vol,rec,rsi,fk,pddd,mcap,w52h,w52l]=d;
+        let desc=d[0],sek=d[1],cls=d[2],chg=d[3],opn=d[4],hi=d[5],lo=d[6],vol=d[7];
+        let rec=d[8],rsi=d[9],fk=d[10],pddd=d[11],mcap=d[12],w52h=d[13],w52l=d[14];
+        let tem=d[15],marj=d[16],sma50=d[17],sma200=d[18];
+
         document.getElementById('d-ad').textContent=desc||s+' A.Ş.';
-        if(sek)document.getElementById('d-sek').textContent=sek;
-        if(cls)guncelleDetayUst(cls,chg||0,opn||cls,hi,lo,vol);
+        if(sek) document.getElementById('d-sek').textContent = SEKTOR_TR[sek] || sek;
+        if(cls) guncelleDetayUst(cls,chg||0,opn||cls,hi,lo,vol);
 
         let alOran=rec!=null?Math.round(((rec+1)/2)*100):50;
         alOran=Math.max(5,Math.min(95,alOran));
@@ -431,7 +482,10 @@ async function detayAc(s){
         document.getElementById('d-fk').textContent=fk?fk.toFixed(2):'---';
         document.getElementById('d-pddd').textContent=pddd?pddd.toFixed(2):'---';
         document.getElementById('d-pd').textContent=mcap?'₺'+(mcap/1e9).toFixed(2)+' Mr':'---';
+        document.getElementById('d-tem').textContent=tem?'%'+tem.toFixed(2):'---';
+        document.getElementById('d-marj').textContent=marj?'%'+marj.toFixed(2):'---';
         document.getElementById('d-rsi').textContent=rsi?rsi.toFixed(1):'---';
+        document.getElementById('d-ma').textContent=(sma50&&sma200)?(tl(sma50)+' / '+tl(sma200)):'---';
         document.getElementById('d-52w').textContent=(w52l&&w52h)?(tl(w52l)+' - '+tl(w52h)):'---';
         return;
       }
@@ -462,40 +516,46 @@ function guncelleDetayUst(f,y,o,hi,lo,vol){
 function ara(q,id){
   let k=document.getElementById(id),v=q.trim().toUpperCase();
   if(!v){k.style.display='none';return;}
-  let m=BIST.filter(x=>x.includes(v)).slice(0,8);
+  let m=BIST.filter(function(x){return x.includes(v);}).slice(0,8);
   if(!m.length)m=[v];
   k.innerHTML='';
-  m.forEach(kod=>{
+  m.forEach(function(kod){
     let d=document.createElement('div');
     d.style.cssText='padding:10px 12px;border-bottom:1px solid #262c36;font-size:13px;font-weight:700;cursor:pointer';
     d.textContent=kod;
-    d.onclick=()=>{
+    d.onclick=function(){
       let inp=id=='o1'?document.getElementById('i-kod'):document.getElementById('f-kod');
       inp.value=kod;k.style.display='none';
-      if(id=='o1')fetch('/.netlify/functions/fiyat?s='+kod+'.IS').then(r=>r.json()).then(x=>{if(x[kod+'.IS']&&!document.getElementById('i-fiy').value)document.getElementById('i-fiy').value=x[kod+'.IS'].f;}).catch(()=>{});
+      if(id=='o1')fetch('/.netlify/functions/fiyat?s='+kod+'.IS').then(function(r){return r.json();}).then(function(x){if(x[kod+'.IS']&&!document.getElementById('i-fiy').value)document.getElementById('i-fiy').value=x[kod+'.IS'].f;}).catch(function(){});
     };
     k.appendChild(d);
   });
   k.style.display='block';
 }
 
-const mod=m=>{st.md=m;sv();ciz();};
-const sekme=s=>{
+const mod=function(m){st.md=m;sv();ciz();};
+const sekme=function(s){
   document.getElementById('v-port').classList.toggle('hide',s!='port');
   document.getElementById('v-fav').classList.toggle('hide',s!='fav');
   document.getElementById('ust-fav-btn').textContent=s=='fav'?'Portföy':'Favoriler';
 };
-const ac=id=>{
-  if(id=='m-bol'){let s=document.getElementById('b-kod');s.innerHTML='';Object.keys(st.pf[st.ak]||{}).forEach(h=>s.innerHTML+=`<option value="${h}">${h}</option>`);}
+const ac=function(id){
+  if(id=='m-bol'){
+    let s=document.getElementById('b-kod');
+    s.innerHTML='';
+    Object.keys(st.pf[st.ak]||{}).forEach(function(h){
+      s.innerHTML += '<option value="' + h + '">' + h + '</option>';
+    });
+  }
   document.getElementById(id).classList.add('open');
 };
-const kapat=id=>document.getElementById(id).classList.remove('open');
-const tip=t=>{it=t;document.getElementById('t-al').style.background=t=='AL'?'#10b981':'#1c2026';document.getElementById('t-al').style.color=t=='AL'?'#000':'#9ca3af';document.getElementById('t-sat').style.background=t=='SAT'?'#ef4444':'#1c2026';document.getElementById('t-sat').style.color=t=='SAT'?'#fff':'#9ca3af';};
+const kapat=function(id){document.getElementById(id).classList.remove('open');};
+const tip=function(t){it=t;document.getElementById('t-al').style.background=t=='AL'?'#10b981':'#1c2026';document.getElementById('t-al').style.color=t=='AL'?'#000':'#9ca3af';document.getElementById('t-sat').style.background=t=='SAT'?'#ef4444':'#1c2026';document.getElementById('t-sat').style.color=t=='SAT'?'#fff':'#9ca3af';};
 
 function islemKaydet(){
   let h=document.getElementById('i-kod').value.trim().toUpperCase(),a=+document.getElementById('i-lot').value,f=+document.getElementById('i-fiy').value,p=st.pf[st.ak];
   if(!h||a<=0)return;
-  if(it=='AL'){if(f<=0)return;p[h]?p[h]={a:p[h].a+a,m:((p[h].a*p[h].m)+(a*f))/(p[h].a+a)}:p[h]={a,m:f};}
+  if(it=='AL'){if(f<=0)return;p[h]?p[h]={a:p[h].a+a,m:((p[h].a*p[h].m)+(a*f))/(p[h].a+a)}:p[h]={a:a,m:f};}
   else if(p[h]){a>=p[h].a?delete p[h]:p[h].a-=a;}
   sv();kapat('m-islem');yenile();
 }
@@ -509,7 +569,7 @@ function topluKaydet(){
   let el=document.getElementById('t-metin');
   if(!el)return;
   let satirlar=el.value.trim().split('\n'),p=st.pf[st.ak];
-  satirlar.forEach(s=>{
+  satirlar.forEach(function(s){
     let parca=s.trim().replace(/,/g,'.').split(/\s+/);
     if(parca.length>=3){let kod=parca[0].toUpperCase(),lot=+parca[1],fiy=+parca[2];if(kod&&lot>0&&fiy>0)p[kod]?p[kod]={a:p[kod].a+lot,m:((p[kod].a*p[kod].m)+(lot*fiy))/(p[kod].a+lot)}:p[kod]={a:lot,m:fiy};}
   });
@@ -518,7 +578,7 @@ function topluKaydet(){
 function yeniPort(){let ad=document.getElementById('y-ad').value.trim();if(!ad)return;if(!st.pf[ad])st.pf[ad]={};st.ak=ad;sv();kapat('m-yeni');ciz();}
 function pSil(){if(Object.keys(st.pf).length<=1)return alert('En az 1 portföy kalmalı');delete st.pf[st.ak];st.ak=Object.keys(st.pf)[0];sv();yenile();}
 function favEkle(){let h=document.getElementById('f-kod').value.trim().toUpperCase();if(h&&!st.fv.includes(h)){st.fv.push(h);sv();}kapat('m-fav');yenile();}
-function favSil(h){st.fv=st.fv.filter(x=>x!=h);sv();ciz();}
+function favSil(h){st.fv=st.fv.filter(function(x){return x!=h;});sv();ciz();}
 
 ciz();yenile();
 </script>
