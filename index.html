@@ -752,6 +752,33 @@ async function taramaBaslat(){
   }catch(e){ dur.textContent = 'Tarama sırasında bağlantı hatası oluştu.'; }
   btn.disabled = false; btn.textContent = '▶ Yeniden Tara';
 }
+function taramaTekEkle(kod, fiy){
+  if(!kod || fiy <= 0) return;
+  let tutar = 10000; // Varsayılan 10.000 TL'lik sanal alım
+  let lot = Math.max(1, Math.round(tutar / fiy));
+  let p = st.pf[st.ak];
+  p[kod] ? p[kod] = {a: p[kod].a + lot, m: ((p[kod].a * p[kod].m) + (lot * fiy)) / (p[kod].a + lot)} : p[kod] = {a: lot, m: fiy};
+  logEkle('AL', kod, lot, fiy);
+  sv(); ciz();
+  bildirimGoster('✅ ' + kod + ' (' + lot + ' Lot) "' + st.ak + '" portföyüne eklendi!');
+}
+
+function taramaTopluPortfoyYap(){
+  if(!window._sonTarama || !window._sonTarama.length) return;
+  let tarih = new Date().toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit'});
+  let yeniAd = '🎯 Tarama ' + tarih;
+  if(st.pf[yeniAd]) yeniAd += ' (' + new Date().getHours() + ':' + String(new Date().getMinutes()).padStart(2,'0') + ')';
+  st.pf[yeniAd] = {};
+  st.ak = yeniAd;
+  let hisseBasiTutar = 10000; // Her hisseye eşit 10.000 TL sanal bakiye dağıtır
+  window._sonTarama.forEach(h => {
+    let lot = Math.max(1, Math.round(hisseBasiTutar / h.cls));
+    st.pf[yeniAd][h.kod] = {a: lot, m: h.cls};
+    logEkle('AL', h.kod, lot, h.cls);
+  });
+  sv(); sekme('port'); ciz();
+  bildirimGoster('🚀 ' + window._sonTarama.length + ' hisse ile "' + yeniAd + '" oluşturuldu!');
+}
 
 }
 function dSekme(ad){
