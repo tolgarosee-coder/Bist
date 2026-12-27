@@ -405,7 +405,8 @@ function ciz(){
   document.getElementById('b-top').className=st.md=='top'?'act':'';
 
   let hs=st.pf[st.ak]||{},hl=document.getElementById('h-list');hl.innerHTML='';
-  let tv=0,tm=0,tg=0,ks=Object.keys(hs);
+    let tv=0,tm=0,tg=0,ks=Object.keys(hs).sort(function(x,y){let fx=fc[x]?.f||hs[x].m,fy=fc[y]?.f||hs[y].m,ox=st.md=='gun'?(fc[x]?.y||0):(hs[x].m>0?(fx-hs[x].m)/hs[x].m:0),oy=st.md=='gun'?(fc[y]?.y||0):(hs[y].m>0?(fy-hs[y].m)/hs[y].m:0);return oy-ox;});
+
   document.getElementById('h-say').textContent=ks.length;
 
   ks.forEach(function(s){
