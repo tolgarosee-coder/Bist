@@ -1068,52 +1068,177 @@ function tlBirimFmt(val){
   if(abs >= 1e6) return sign + (abs / 1e6).toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1}) + ' M TL';
   return sign + abs.toLocaleString('tr-TR',{maximumFractionDigits:0}) + ' TL';
 }
-window.turnaroundList = [];
-async function dipBilancoTarama() {
-  const b = document.getElementById('btn-dip-tara'), d = document.getElementById('tar-durum'), l = document.getElementById('tar-list');
-  b.disabled = true; d.textContent = 'Taranıyor...'; l.innerHTML = '';
-  const u = 'https://scanner.' + ['tradingview', 'com'].join('.') + '/turkey/scan';
-  const q = { filter: [{ left: 'exchange', operation: 'equal', right: 'BIST' }, { left: 'Value.Traded', operation: 'greater', right: 15e6 }], columns: ['name', 'close', 'price_52_week_high', 'price_52_week_low', 'EMA50', 'gross_margin', 'operating_margin', 'ebitda_yoy_growth_quarterly', 'total_revenue_yoy_growth_quarterly', 'price_book_fq', 'price_earnings_ttm', 'current_ratio', 'net_debt', 'total_equity_fq', 'logoid'], range: [0, 700] };
-  const r = await fetch(u, { method: 'POST', body: JSON.stringify(q) });
-  const j = await r.json();
-  window.turnaroundList = (j.data || []).map(x => {
-    const c = x.d, dus = ((c[2] - c[1]) / c[2]) * 100, uzk = ((c[1] - c[3]) / c[3]) * 100;
-    if (dus < 45 || uzk > 20 || (c[9] && c[9] > 2.8) || (c[10] && c[10] > 25)) return null;
-    let sc = (c[7] > 15 ? 2 : 0) + (c[8] > 10 ? 1 : 0) + (c[5] >= 18 ? 1 : 0) + (c[6] > 5 ? 1 : 0) + (c[9] > 0 && c[9] < 1.25 ? 1 : 0);
-    return sc >= 2 ? { kod: c[0], f: c[1], dus, dip: c[3], ema: c[4], bm: c[5], om: c[6], fb: c[7], cb: c[8], pd: c[9], fk: c[10], cr: c[11], nb: c[12], oz: c[13], sc } : null;
-  }).filter(Boolean).sort((a, b) => b.sc - a.sc);
-  d.textContent = window.turnaroundList.length + ' hisse bulundu:';
-  window.turnaroundList.forEach((h, i) => { l.innerHTML += `<div class="card" onclick="analizKartAc(${i})"><b>${h.kod} (${h.sc}/6)</b><span>${tl(h.f)} (-%${h.dus.toFixed(1)})</span></div>`; });
-  b.disabled = false;
+
+window._dipListe = [];
+async function dipBilancoTarama(){
+  let btn = document.getElementById('btn-dip-tara'), dur = document.getElementById('tar-durum'), list = document.getElementById('tar-list');
+  btn.disabled = true; btn.textContent = '⏳ En İyiler Seçiliyor...';
+  dur.textContent = 'Tüm BIST taranıyor: Yalnızca dip bölgede olup operasyonu sert dönen en iyi hisseler eleniyor...';
+  list.innerHTML = '';
+
+  try{
+    let tvUrl = 'https://scanner.' + ['tradingview','com'].join('.') + '/turkey/scan';
+    let res = await fetch(tvUrl, {
+      method: 'POST', headers: {'Content-Type': 'text/plain;charset=UTF-8'},
+      body: JSON.stringify({
+        filter: [
+          {left:'exchange',operation:'equal',right:'BIST'},
+          {left:'type',operation:'equal',right:'stock'},
+          {left:'volume',operation:'greater',right:100000}
+        ],
+        options: {lang: 'tr'}, symbols: {query: {types: []}, tickers: []},
+        columns: [
+          'name','description','close','change','low','EMA50','price_52_week_high',
+          'ebitda_yoy_growth_quarterly','total_revenue_yoy_growth_quarterly',
+          'gross_margin_ttm','operating_margin_ttm','price_book_fq',
+          'net_debt','current_ratio','total_equity','price_earnings_ttm','ebitda_ttm','logoid'
+        ],
+        sort: {sortBy: 'volume', sortOrder: 'desc'},
+        range: [0, 650]
+      })
+    });
+    if(!res.ok) throw new Error();
+    let j = await res.json(), adaylar = [];
+
+    (j.data || []).forEach(item => {
+      let d = item.d;
+      let kod=d[0], ad=d[1], cls=d[2], chg=d[3], lo=d[4], ema50=d[5], w52h=d[6];
+      let favokBuyume=d[7], ciroBuyume=d[8], brutMarj=d[9], esasMarj=d[10], pddd=d[11];
+      let netBorc=d[12], cariOran=d[13], ozkaynak=d[14], fk=d[15], favokTtm=d[16], logoid=d[17];
+
+      if(!cls || !w52h || w52h <= 0) return;
+      if(logoid) fc[kod] = Object.assign(fc[kod] || {}, {logo: logoid, f: cls, y: chg});
+
+            let zirveDusus = ((cls - w52h) / w52h) * 100;
+      let k1 = zirveDusus <= -20; // Zirveden en az %20 geri çekilmiş (Dip bölge)
+      let k2 = favokBuyume != null && favokBuyume >= 10; // Çeyreklik FAVÖK artışı
+      let k3 = ciroBuyume != null && ciroBuyume >= 10; // Çeyreklik Ciro büyümesi
+      let k4 = brutMarj != null && brutMarj >= 15; // Güçlü brüt marj
+      let k5 = pddd != null && pddd > 0 && pddd <= 2.8; // Makul/ucuz PD/DD çarpanı
+      let k6 = ema50 != null && cls >= ema50 * 0.85; // 50 EMA dönüş bölgesinde
+
+      let skor = (k1?1:0) + (k2?1:0) + (k3?1:0) + (k4?1:0) + (k5?1:0) + (k6?1:0);
+
+      // Zirveden en az %20 düşmüş ve 6 kriterden en az 4'ünü sağlayan güçlü adayları al
+      if(k1 && skor >= 4){
+        let kalpPuan = (skor * 100) + Math.min(120, Math.max(0, favokBuyume || 0)) + Math.abs(zirveDusus);
+        let dipEsik = Math.min(lo || cls*0.94, ema50 ? ema50*0.86 : cls*0.88);
+        adaylar.push({
+          kod, ad, cls, chg, zirveDusus, favokBuyume, ciroBuyume,
+          brutMarj, esasMarj, pddd, netBorc, cariOran, ozkaynak, fk, favokTtm,
+          ema50: ema50 || cls*1.04, dipEsik, skor, kalpPuan
+        });
+      }
+    });
+
+    // En yüksek puanlı EN İYİ 8 hisseyi getir
+    adaylar.sort((a,b) => b.kalpPuan - a.kalpPuan);
+    adaylar = adaylar.slice(0, 8);
+    window._dipListe = adaylar;
+
+
+    if(!adaylar.length){
+      dur.textContent = 'Bugün 5/6 ve 6/6 elit dip dönüş kriterini karşılayan hisse bulunamadı.';
+    } else {
+      dur.innerHTML = '💎 Tüm BIST içinden seçilen <b style="color:#10b981">En İyi ' + adaylar.length + ' Dip Dönüş Hissesi</b> (Analiz kartı için tıkla):';
+      adaylar.forEach((h, idx) => {
+        list.innerHTML += '<div class="card" style="border-color:#1e3a8a" onclick="analizKartAc(' + idx + ')">' +
+          '<div class="row">' + logoHtmlOlustur(h.kod) + '<div><b>' + h.kod + '</b> <span class="a-pill" style="margin-left:4px;padding:2px 8px">SKOR: ' + h.skor + '/6</span><div style="font-size:11px;color:#94a3b8;margin-top:3px">Zirveden: <b class="t-neg">%' + h.zirveDusus.toFixed(1) + '</b> • FAVÖK: <b class="t-pos">+%' + (h.favokBuyume||0).toFixed(0) + '</b></div></div></div>' +
+          '<div style="text-align:right"><b>' + tl(h.cls) + '</b><div style="font-size:11px;color:#38bdf8;font-weight:700;margin-top:2px">Analiz Kartı ↗</div></div>' +
+        '</div>';
+      });
+    }
+  }catch(e){
+    dur.textContent = 'Bilanço taraması sırasında bağlantı hatası oluştu.';
+  }
+  btn.disabled = false; btn.textContent = '💎 Bilanço & Dip Tara';
 }
-function analizKartAc(i) {
-  const h = window.turnaroundList[i];
-  if (!h) return;
-  const iyi = [];
-  if (h.fb > 15) iyi.push('Çeyreklik FAVÖK +%' + h.fb.toFixed(1) + ' sıçradı');
-  if (h.cb > 10) iyi.push('Çeyreklik Ciro +%' + h.cb.toFixed(1) + ' büyüdü');
-  if (h.bm >= 18) iyi.push('Güçlü Brüt Marj (%' + h.bm.toFixed(1) + ')');
-  if (h.om > 5) iyi.push('Esas Faaliyet Marjı (%' + h.om.toFixed(1) + ')');
-  if (h.pd > 0 && h.pd < 1.25) iyi.push('Ucuz PD/DD: ' + h.pd.toFixed(2) + 'x');
-  const risk = [
-    'Net Borç: ' + tlBirimFmt(h.nb) + ' | Cari Oran: ' + (h.cr ? h.cr.toFixed(2) + 'x' : '-'),
-    'Özkaynak: ' + tlBirimFmt(h.oz) + ' | F/K: ' + (h.fk > 0 ? h.fk.toFixed(1) + 'x' : 'Yok')
-  ];
-  window._aktifAnalizMetin = h.kod + ' (Skor: ' + h.sc + '/6)\nFiyat: ' + h.f.toFixed(2) + ' TL | Düşüş: -%' + h.dus.toFixed(1) + '\nİyi: ' + iyi.join(', ') + '\nRisk: ' + risk.join(' | ') + '\nDip: ' + h.dip.toFixed(2) + ' TL | 50 EMA: ' + (h.ema ? h.ema.toFixed(2) : '-') + ' TL';
-  const kutu = document.getElementById('analiz-kart-icerik');
-  kutu.textContent = '';
-  const ekle = (txt, css) => { const el = document.createElement('div'); el.style.cssText = css; el.textContent = txt; kutu.appendChild(el); };
-  ekle('@tolgarose • HİSSE NOTU • SKOR: ' + h.sc + '/6', 'color:#60a5fa;font-size:11px;font-weight:800');
-  ekle(h.kod + ' — ' + h.f.toFixed(2) + ' TL (-%' + h.dus.toFixed(1) + ')', 'font-size:22px;font-weight:900;margin:8px 0');
-  ekle('İYİ TARAF: ' + iyi.join(' • '), 'background:#062c22;color:#34d399;padding:10px;border-radius:10px;font-size:12px;margin-bottom:8px');
-  ekle('RİSK TARAFI: ' + risk.join(' • '), 'background:#2d0f17;color:#f87171;padding:10px;border-radius:10px;font-size:12px;margin-bottom:8px');
-  ekle('Dip Risk Eşiği: ' + h.dip.toFixed(2) + ' TL | 50 EMA Üstü: ' + (h.ema ? h.ema.toFixed(2) : '-') + ' TL', 'background:#271d0c;color:#fbbf24;padding:10px;border-radius:10px;font-size:12px;font-weight:700');
-  document.getElementById('ak-port-btn').onclick = () => { kapat('m-analiz-kart'); taramaTekEkle(h.kod, h.f); };
+
+function analizKartAc(idx){
+  let h = window._dipListe[idx];
+  if(!h) return;
+  let tarih = new Date().toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit'});
+  let altBaslik = h.cls >= h.ema50 ? 'Operasyon Dönüyor, Trend Teyitli Dip Analizi' : 'Operasyon Dönüyor, Dip Bölge Analizi';
+
+  let iyi = [];
+  if(h.favokBuyume != null){
+    let favTutar = h.favokTtm ? tlBirimFmt(h.favokTtm / 4) + ' ' : '';
+    iyi.push('Çeyreklik FAVÖK ' + favTutar + '(+%' + h.favokBuyume.toFixed(1) + ') sıçradı');
+  }
+  if(h.ciroBuyume != null) iyi.push('Çeyreklik Ciro +%' + h.ciroBuyume.toFixed(1) + ' reel büyüme kaydetti');
+  if(h.brutMarj != null) iyi.push('Güçlü Brüt Marj (%' + h.brutMarj.toFixed(1) + ')' + (h.esasMarj!=null ? ' & Esas Faaliyet (%' + h.esasMarj.toFixed(1) + ')' : ''));
+  if(h.pddd != null) iyi.push((h.pddd <= 1.3 ? 'Defter değerine yakın ucuz çarpan' : 'Makul piyasa çarpanı') + ' (PD/DD: ' + h.pddd.toFixed(2) + 'x)');
+
+  let risk = [];
+  risk.push('Net borç ' + tlBirimFmt(h.netBorc) + ' | Cari oran ' + (h.cariOran != null ? h.cariOran.toFixed(2) + 'x' : '-'));
+  risk.push('Özkaynak: ' + tlBirimFmt(h.ozkaynak) + ' | F/K: ' + (h.fk != null && h.fk > 0 ? h.fk.toFixed(1) + 'x' : 'Zarar/Dönüşüm'));
+  if(h.cls < h.ema50) risk.push('50 EMA (' + h.ema50.toFixed(2) + ' TL) altında henüz tam trend teyidi alınmadı');
+
+  window._aktifAnalizKod = h.kod;
+  window._aktifAnalizMetin = '📌 TOLGAROSE HİSSE NOTU • SKOR: ' + h.skor + '/6\n' + h.kod + ' — ' + altBaslik + '\n' +
+    'Spot: ' + h.cls.toFixed(2) + ' TL | Zirveden: %' + h.zirveDusus.toFixed(1) + ' | Brüt Marj: %' + (h.brutMarj?h.brutMarj.toFixed(1):'-') + '\n' +
+    '✅ İYİ TARAF:\n• ' + iyi.join('\n• ') + '\n⚠️ RİSK TARAFI:\n• ' + risk.join('\n• ') + '\n' +
+    '🎯 Dip Eşiği: ' + h.dipEsik.toFixed(2) + ' TL | Trend Teyidi (50 EMA): ' + h.ema50.toFixed(2) + ' TL Üstü\nYatırım tavsiyesi değildir (YTD).';
+
+  let btnGrid = document.getElementById('ak-port-btn').parentElement;
+  btnGrid.style.gridTemplateColumns = '1fr 1fr 1fr auto';
+  btnGrid.innerHTML =
+    '<button id="ak-port-btn" onclick="kapat(\'m-analiz-kart\');taramaTekEkle(\'' + h.kod + '\',' + h.cls + ')" style="background:#10b981;color:#000;border:none;padding:10px 6px;border-radius:11px;font-weight:700;font-size:11px;cursor:pointer">+ Portföy</button>' +
+    '<button onclick="analizKartResimIndir()" style="background:#7c3aed;color:#fff;border:none;padding:10px 6px;border-radius:11px;font-weight:700;font-size:11px;cursor:pointer">🖼️ PNG İndir</button>' +
+    '<button onclick="analizKartKopyala()" style="background:#1d4ed8;color:#fff;border:none;padding:10px 6px;border-radius:11px;font-weight:700;font-size:11px;cursor:pointer">📋 Kopyala</button>' +
+    '<button onclick="kapat(\'m-analiz-kart\')" style="background:#1f2937;color:#9ca3af;border:none;padding:10px 12px;border-radius:11px;font-weight:700;font-size:12px;cursor:pointer">✕</button>';
+
+  document.getElementById('analiz-kart-icerik').innerHTML =
+    '<div class="a-pill">@tolgarose &nbsp;•&nbsp; HİSSE NOTU &nbsp;•&nbsp; SKOR: ' + h.skor + '/6</div>' +
+    '<div style="font-size:32px;font-weight:900;letter-spacing:-0.5px;margin-top:12px;color:#fff">' + h.kod + '</div>' +
+    '<div style="font-size:15px;font-weight:700;color:#fbbf24;margin-top:2px">' + altBaslik + '</div>' +
+    '<div class="a-grid3">' +
+      '<div class="a-box b-blue"><b style="color:#fff">' + h.cls.toFixed(2) + ' TL</b><span>Spot Fiyat (' + tarih + ')</span></div>' +
+      '<div class="a-box b-red"><b style="color:#f87171">%' + h.zirveDusus.toFixed(1) + '</b><span>Zirveden Düşüş</span></div>' +
+      '<div class="a-box b-green"><b style="color:#34d399">%' + (h.brutMarj ? h.brutMarj.toFixed(1) : '-') + '</b><span>Brüt Kâr Marjı</span></div>' +
+    '</div>' +
+    '<div class="a-sec-pos"><div style="font-size:11px;font-weight:800;color:#34d399;letter-spacing:0.4px">İYİ TARAF &nbsp;•&nbsp; DÖNÜŞ SİNYALİ</div><ul class="a-list">' + iyi.map(x => '<li>' + x + '</li>').join('') + '</ul></div>' +
+    '<div class="a-sec-neg"><div style="font-size:11px;font-weight:800;color:#f87171;letter-spacing:0.4px">RİSK TARAFI &nbsp;•&nbsp; BİLANÇO BASKISI</div><ul class="a-list">' + risk.map(x => '<li>' + x + '</li>').join('') + '</ul></div>' +
+    '<div class="a-sec-warn"><div style="font-size:11px;font-weight:800;color:#fbbf24;letter-spacing:0.4px;margin-bottom:8px">TEKNİK TAKİP SEVİYELERİ</div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-end">' +
+        '<div><div style="font-size:10px;color:#94a3b8;margin-bottom:2px">Dip Risk Eşiği</div><b style="font-size:17px;color:#fbbf24">' + h.dipEsik.toFixed(2) + ' TL</b></div>' +
+        '<div style="text-align:right"><div style="font-size:10px;color:#94a3b8;margin-bottom:2px">Trend Teyidi (50 EMA)</div><b style="font-size:17px;color:#34d399">' + h.ema50.toFixed(2) + ' TL Üstü</b></div>' +
+      '</div>' +
+    '</div>' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#64748b;margin-top:12px">' +
+      '<span>Yatırım tavsiyesi değildir (YTD).</span>' +
+      '<b style="color:#60a5fa">@tolgarose</b>' +
+    '</div>';
+
   ac('m-analiz-kart');
 }
-function analizKartKopyala() {
-  if (navigator.clipboard && window._aktifAnalizMetin) { navigator.clipboard.writeText(window._aktifAnalizMetin); bildirimGoster('Kopyalandı!'); }
+
+function analizKartKopyala(){
+  if(navigator.clipboard && window._aktifAnalizMetin){
+    navigator.clipboard.writeText(window._aktifAnalizMetin);
+    bildirimGoster('📋 Analiz kartı metni panoya kopyalandı!');
+  }
 }
+
+function analizKartResimIndir(){
+  let kart = document.getElementById('analiz-kart-icerik');
+  if(!kart || typeof html2canvas === 'undefined'){
+    bildirimGoster('⚠️ Görsel oluşturucu yükleniyor, birkaç saniye sonra tekrar dene.');
+    return;
+  }
+  bildirimGoster('🎨 Yüksek çözünürlüklü PNG hazırlanıyor...');
+  html2canvas(kart, {backgroundColor: '#070b14', scale: 3}).then(canvas => {
+    let link = document.createElement('a');
+    link.download = (window._aktifAnalizKod || 'Hisse') + '_Analiz_Karti.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    bildirimGoster('✅ Kart görseli indirildi!');
+  });
+}
+</script>
+</body>
+</html>
+
 
 
 </script>
